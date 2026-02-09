@@ -9,7 +9,7 @@ CPU_COUNT=2
 CONTROL_RAM_SIZE=1024
 CONTROL_CPU_COUNT=1
 # if exists, upload this public key to the VMs (Windows path example)
-KEY_FILE_PATH = "C:\\users\\enriquez\\.ssh\\id_rsa.pub"
+KEY_FILE_PATH = "/home/ing-mustang/.ssh/vagrant_project_key.pub"
 # Set the network configuration (prefixes)
 WORKLOAD_NET = "192.168.255"
 STORAGE_NET  = "10.10.255"
@@ -23,13 +23,21 @@ unless ['vmware_desktop', 'virtualbox', 'libvirt'].include?(provider)
   raise "This Vagrantfile is not compatible with the '#{provider}' provider. Please use 'vmware_desktop', 'virtualbox', or 'libvirt'."
 end
 
+#1 - First we retrieve the box from the Hashicorp repo of the teacher 
 Vagrant.configure("2") do |config|
   config.vm.box = BOX
   config.vm.box_version = BOX_VERSION
 
+# --- Prevent boot/shutdown hangs on multi-NIC VMs ---
+#  config.vm.provision "shell", inline: <<-SHELL
+#    systemctl disable systemd-networkd-wait-online.service || true
+#    systemctl mask systemd-networkd-wait-online.service || true
+#  SHELL
+#
   config.vm.hostname = "default"
   config.vm.synced_folder ".", "/vagrant" # , disabled: true
 
+# 2 - We configure the 
   case provider
   when 'vmware_desktop'
     config.vm.provider "vmware_desktop" do |vmw|
