@@ -1,12 +1,28 @@
 ---
 # TODO[VCC-002]: Implement tasks for NFS client setup. Make sure to use the storage network for NFS mount
 
-# - name: "Create NFS share directory"
+- name: Create NFS share directory
+  ansible.builtin.file:
+    path: "{{ nfs_dir }}" 
+    state: directory
+    mode: '0755'
 
-# - name: Install NFS client
+- name: Install NFS client
+  apt:
+    name: nfs-common
+    state: present
+  become: true
+- name: Mount NFS share
+  ansible.posix.mount:
+    src: "storage.vcc.local:/data" # use storage network for NFS mount
+    # Don't forget the domain name otherwise the assert will fail
+    path: "{{ nfs_dir }}"
+    boot: yes
+    opts: "rw,sync"
+    state: mounted
+    fstype: nfs 
+  become: true
 
-# - name: Mount NFS share
-# use storage network for NFS mount
 
 ## check mount
 - block:

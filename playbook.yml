@@ -7,15 +7,22 @@
       - debug:
           msg: "Building dynamic host list..."
       - add_host:
-          name: "{{ item }}"
-          groups: active_targets
-        loop: "{{ groups['targets'] }}"
+          name: "{{ item }}" #Iterative variable 
+          groups: active_targets # Name of the dynamic host list
+          #From the targets group from inventory, we retrieve the hostname of every targets
+          # And we add it to the active_targets list
+        loop: "{{ groups['targets'] }}" 
+        #We add the control only one time
       - when: include_controlnode_in_targets
         add_host:
           name: "{{ groups['storage'][0] }}"
           groups: active_targets
+          #We print the results
       - debug:
           msg: "Active targets: {{ groups['active_targets'] }}"
+          #This tags list make sure that the block "add_user" would be executed 
+          # If we lauch ansible-playbook main.yml --tags deploy/images/...
+
       tags: ['images', 'deploy', 'services', 'registry']
 
 - hosts: storage

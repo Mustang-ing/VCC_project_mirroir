@@ -1,24 +1,30 @@
 ---
 # TODO[VCC-003]: Implement tasks for NFS server setup
 
-#- name: "Create NFS share directory"
-#  ansible.builtin.file:
-#    path: /share/nfs # Ansible will directly create parent dir
-#    state: directory
-#    mode: '0755'
+- name: Create NFS share directory
+  ansible.builtin.file:
+    path: "{{ nfs_dir }}" # Use templated var fron defautls/main.yml
+    state: directory
+    mode: '0755'
+
+- name: Install NFS server
+  apt:
+    name: nfs-kernel-server 
+
+- name: Configure exports
+  ansible.builtin.template:
+    src: exports
+    dest: /etc/exports
+  notify: Restart NFS server #--> This will trigger handler  "Restart NFS server"
+
+- name: Start NFS server
+  ansible.builtin.service:
+    name: "nfs-kernel-server.service"
+    state: "started"
+    enabled: yes
 
 
-# - name: Install NFS server
-
-# - name: Configure exports
-#   ansible.builtin.template:
-#     src: exports
-#     dest: /etc/exports
-#   notify: Restart NFS server
-
-# - name: Start NFS server
-
-## check exports
+## check exports - When we want to execute a set of modules we regroup them inside "block"
 - block:
   - name: Apply notifiers
     ansible.builtin.meta: flush_handlers
