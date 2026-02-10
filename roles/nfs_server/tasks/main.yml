@@ -1,7 +1,12 @@
 ---
 # TODO[VCC-003]: Implement tasks for NFS server setup
 
-# - name: "Create NFS share directory"
+#- name: "Create NFS share directory"
+#  ansible.builtin.file:
+#    path: /share/nfs # Ansible will directly create parent dir
+#    state: directory
+#    mode: '0755'
+
 
 # - name: Install NFS server
 
