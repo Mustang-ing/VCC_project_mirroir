@@ -81,12 +81,12 @@
 
 
   - name: Assert docker is NOT installed
-  ansible.builtin.assert:
-    that:
-      - docker_check.rc == 0
-    fail_msg: "Docker is not installed on this host."
+    ansible.builtin.assert:
+      that:
+        - docker_check.rc == 0
+      fail_msg: "Docker is not installed on this host."
 
-  when: docker_check.rc != 0
+  when: docker_check.rc != 0 # rc mean return code
 
 
 - name: Check if docker command exists
@@ -98,6 +98,6 @@
   ansible.builtin.assert:
     that:
       - docker_check.rc == 0
-      
+
     fail_msg: "Docker is not installed on this host."
   

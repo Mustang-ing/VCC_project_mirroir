@@ -56,12 +56,12 @@
 #    - docker-registry-node-config
 
 # docker compose
-# - hosts: targets[0]
-#   gather_facts: no
-#   become: true
-#   roles:
-#     - { role: docker-images, tags: ['images', 'deploy'] }
-#     - { role: compose-services, tags: ['services', 'deploy'] }
+- hosts: targets[0]
+  gather_facts: no
+  become: true
+  roles:
+    - { role: docker-images, tags: ['images', 'deploy'] }
+    - { role: compose-services, tags: ['services', 'deploy'] }
 
 # docker swarm
 #- hosts: targets[0]

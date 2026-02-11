@@ -1,5 +1,5 @@
 
-- [ ] VCC-001: Implement the tasks for Docker installation
+- [ X ] VCC-001: Implement the tasks for Docker installation
 - [ X ] VCC-002: Implement tasks for NFS client setup. Make sure to use the storage network for NFS mount
 - [ X ] VCC-003: Implement tasks for NFS server setup
 - [ ] VCC-004: Generate a jwks key for OIDC (RSA 4096 bits)
