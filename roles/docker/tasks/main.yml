@@ -2,6 +2,92 @@
 # tasks file for roles/docker
 
 # TODO[VCC-001]: Implement the tasks for Docker installation
+#Since installing docker.io isn't enough (you will see that later), we need to install Docker the classical way
+#1 - Create and add Docker GPG Key to add docker to apt sources
+#2 - Install the dependencies for docker and intalling it
+#3 -  Add vagrant as user of docker group (Otherwise you  need to sudo everytime)
+
+
+#- name: Print ansible_architecture and ansible_distribution_release
+#  ansible.builtin.debug:
+#    msg: "Architecture: {{ ansible_architecture }}, Distribution Release: {{ ansible_distribution_release }}"
+
+- name: Check if docker command exists
+  ansible.builtin.shell: "command -v docker"
+  register: docker_check
+  ignore_errors: yes
+
+- block: 
+  - name: Update apt cache
+    ansible.builtin.apt:
+      update_cache: yes
+
+  - name: Ensure dependencies are installed
+    ansible.builtin.package:
+      name:
+        - bc
+        - curl
+        - expect
+        - git
+        - ca-certificates
+        - gnupg
+      state: present
+
+  - name: Create Docker GPG key directory
+    ansible.builtin.file:
+      path: /etc/apt/keyrings
+      state: directory
+      mode: "0755" 
+
+  - name: Download Docker's official GPG key
+    ansible.builtin.get_url:
+      url: https://download.docker.com/linux/ubuntu/gpg
+      dest: /etc/apt/keyrings/docker.asc
+      mode: "0644"
+
+  - name: Add Docker repository to Apt sources
+    ansible.builtin.apt_repository:
+    #On arch specified amd64 instead of x86_64 because it will be ignore by apt
+      repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+      state: present
+      filename: docker
+
+  - name: Update apt cache after adding Docker repository
+    ansible.builtin.apt:
+      update_cache: yes
+
+  - name: Install Docker and Docker Compose
+    ansible.builtin.package:
+      name:
+        - docker-ce
+        - docker-ce-cli
+        - containerd.io
+        - docker-buildx-plugin
+        - docker-compose-plugin
+      state: present
+
+  - name: Start Docker Service
+    ansible.builtin.service:
+      name: "docker.service"
+      state: "started"
+      enabled: yes  
+
+
+  - name: Add vragrant to the docker group
+    ansible.builtin.user:
+      name: vagrant
+      groups: docker
+      append: yes
+
+
+  - name: Assert docker is NOT installed
+  ansible.builtin.assert:
+    that:
+      - docker_check.rc == 0
+    fail_msg: "Docker is not installed on this host."
+
+  when: docker_check.rc != 0
+
 
 - name: Check if docker command exists
   ansible.builtin.shell: "command -v docker"
@@ -12,4 +98,6 @@
   ansible.builtin.assert:
     that:
       - docker_check.rc == 0
+      
     fail_msg: "Docker is not installed on this host."
+  

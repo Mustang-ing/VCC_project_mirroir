@@ -2,14 +2,16 @@ define RUN_ANSIBLE
 ( \
 	export ANSIBLE_LOG_PATH=$(ANSIBLE_LOG_PATH); \
 	. $(VENV_PATH)/bin/activate; \
-	ansible-playbook -i $(INVENTORY) $(VAULT_OPT) $(ARGS) -v playbook.yml; \
+	ansible-playbook -i $(INVENTORY) $(VAULT_OPT) $(ARGS) -v playbook.yml $(SKIP); \
 )
 endef
 
 #
 # Configurable variables
-#
 
+
+# Skipping roles
+SKIP ?= --skip-tags nfs-server,nfs-client
 # Path to the Python virtual environment
 VENV_PATH ?= /home/vagrant/.venv
 

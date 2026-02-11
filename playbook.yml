@@ -25,14 +25,19 @@
 
       tags: ['images', 'deploy', 'services', 'registry']
 
+
+#We execute the task for the NFS Server....
 - hosts: storage
+  tags: ['nfs-server']
   gather_facts: no
   become: true
   roles:
     - network_facts
     - nfs_server
 
+#And then the NFS Clients
 - hosts: targets
+  tags: ['nfs-client']
   gather_facts: no
   become: true
   roles:
@@ -47,8 +52,8 @@
     - network_facts
     - keepalive
     - docker
-    - docker-swarm
-    - docker-registry-node-config
+#    - docker-swarm
+#    - docker-registry-node-config
 
 # docker compose
 # - hosts: targets[0]
@@ -59,13 +64,13 @@
 #     - { role: compose-services, tags: ['services', 'deploy'] }
 
 # docker swarm
-- hosts: targets[0]
-  gather_facts: no
-  become: true
-  roles:
-    - certs
-    - jwks-key
-    - { role: network_facts, tags: ['services', 'deploy'] }
-    - { role: docker-registry, tags: ['registry'] }
-    - { role: docker-images, tags: ['images', 'deploy'] }
-    - { role: swarm-services, tags: ['services', 'deploy'] }
+#- hosts: targets[0]
+#  gather_facts: no
+#  become: true
+#  roles:
+#    - certs
+#    - jwks-key
+#    - { role: network_facts, tags: ['services', 'deploy'] }
+#    - { role: docker-registry, tags: ['registry'] }
+#    - { role: docker-images, tags: ['images', 'deploy'] }
+#    - { role: swarm-services, tags: ['services', 'deploy'] }
