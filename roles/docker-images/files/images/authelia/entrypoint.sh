@@ -8,9 +8,9 @@ SECRET_FILE="/run/secrets/jwks_key"
 
 # default environment variables
 : "${DB_HOST:=127.0.0.1}"
-: "${DB_NAME:=authelia}"
-: "${DB_USER:=root}"
-: "${DB_PASSWORD:=}"
+: "${DB_USER:= authelia}"
+: "${DB_PASSWORD:= authelia_pass}"
+: "${DB_NAME:=autheliadb}"
 : "${OIDC_PLUGIN_VERSION:=3.10.0}"
 : "${OIDC_ENABLED:=0}"
 
@@ -27,10 +27,7 @@ echo "DB is available, proceeding with initialization."
 
 # Check if Authelia has been configured before via /config/.authelia-configured config files
 if [ -f /config/.authelia-configured ]; then
-    #Initialise database with createdb
-    createdb -h "$DB_HOST" -O "authelia" authelia-db
-
-# Inject jwks key from secrets
+# Inject jwks key from secrets to config of Authelia
 echo "Injecting jwks key from secrets"
 # keep space indentation for yaml (ugh!)
 JWKS_KEY=$(sed 's/^/          /' "$SECRET_FILE")
@@ -43,6 +40,11 @@ EOF
 
 echo "Initialize Authelia database schema"
 authelia storage migrate up -c "$CONFIG"
+    
+fi
+
 # Mark Authelia as configured
 
 # Execute the original entrypoint
+
+exec /app/entrypoint.sh "$@"
