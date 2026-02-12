@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu # fail on error
 
+#Set retry variable to wait for Authelia
+RETRY=10
+
+#Use to extract the domain name as domainname return (none)
+DOMAIN_NAME=$(hostname -a | awk '{print $NF}' | cut -d. -f2-)
 # Make forgejo trust our TLS certificate
 update-ca-certificates
 
@@ -8,38 +13,78 @@ update-ca-certificates
 
 # This helper allows to run stuff as the forgejo user
 # Looks like it's missing the `sudo` executable
+# The "$@" is the actual cmd that you want to lauch with forego
+# We call the helper without the parenthesis (We are not in C !)
 forgejo_cli() { sudo -u git forgejo --config /data/gitea/conf/app.ini "$@"; }
 
 # Wait until database is alive
 #  - port alive                         (bad)
 #  - a mock query like 'SELECT 1' works (better)
+#  Parameters 
+# - c Execute a query
+#  > /dev/null 2>&1 : Output of the cmd is sent to void, but STDOUT is redirected into our condition
+echo "Checking if database is alive"
+while ! pgsql -h localhost -p 5432 -U git -c "SELECT 1;"\
+        > /dev/null 2>&1 ; do
+    echo "DB not avaible. Retrying..."
+    sleep 2
+done 
+echo "DB is avaible"
+
+
 
 # Check if it's the first run (see if /data/gitea/conf/app.ini exists)
-echo "First run detected"
-mkdir -p /data/gitea
-mkdir -p /data/queues
-mkdir -p /data/gitea/conf
-cp /conf/app.ini /data/gitea/conf/app.ini
-# Fix permission for data directory
-chown -R git:git /data/gitea
-chown -R git:git /data/queues
+if [ ! -f /data/gitea/conf/app.ini]; then
+    echo "First run detected"
+    mkdir -p /data/gitea
+    mkdir -p /data/queues
+    mkdir -p /data/gitea/conf
+    cp /conf/app.ini /data/gitea/conf/app.ini
+    # Fix permission for data directory
+    chown -R git:git /data/gitea
+    chown -R git:git /data/queues
 
-# DB migration
-echo "Initialize forgejo database"
-forgejo_cli migrate
+    # DB migration
+    echo "Initialize forgejo database"
+    forgejo_cli migrate
+fi
+
 
 # Create admin user (if it does not exists already)
 # use `forgejo_cli admin user list` and `forgejo_cli admin user create`
+ADMIN_IS_PRESENT=$(forgejo_cli admin user list | grep admin)
+if [! ADMIN_IS_PRESENT]; then
+    echo "Creation of the admin user..."
+    `forgejo_cli admin user create`
+fi
 
 # Wait until authentication server is alive
 #  - port alive                         (bad)
 #  - check that the web server responds (better)
 #    Authelia exposes /api/health to check status
 #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
+while ! curl -kfsS https://auth.vcc.local/api/health | grep "{"status":"OK"}"
+do
+    if [RETRY]; then
+        echo "Error : Unavle to contact Authelia server."
+        exit 1
+    else
+        RETRY=$(RETRY - 1)
+        echo "Waiting for the Authelia to startup..."
+        sleep 5
+done
 
 # Setup authentication (if it does not exist)
 # use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
 #   --auto-discover-url is `https://auth.{{domain_name}}/.well-known/openid-configuration`
 #   --provider is openidConnect
 
+# If there is one line that mean we are just outputing the 1st column which is the default
+if [ $(forgejo_cli admin auth list | wc -l) eq 1]; then
+    forgejo_cli admin auth add-oauth \
+     --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration`\
+     --provider "openidConnect"
+
 # Execute the original entrypoint
+
+exec /app/entrypoint.sh "$@"
