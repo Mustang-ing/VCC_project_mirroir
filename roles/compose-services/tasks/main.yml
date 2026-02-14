@@ -3,7 +3,7 @@
   ansible.builtin.template:
     src: "{{ item }}"
     dest: "/opt/{{ item }}"
-  loop: "{{ compose_file_names }}"
+  loop: "{{ compose_file_names }}" #There is only one item on the list it's docker-compose.yml
 
 - name: Undeploy compose
   community.docker.docker_compose_v2:

@@ -1,4 +1,5 @@
 ---
+#Even if this config file is lauch by both node1,2 (and poetentially control) the behaviour is different 
 - name: install Docker SDK for python
   ansible.builtin.apt:
     pkg:
@@ -16,9 +17,9 @@
 - name: Init swarm 
   docker_swarm:
     state: present
-    advertise_addr: "{{ workload_IP }}"
+    advertise_addr: "{{ workload_IP }}" #192.168.255.0/24
   register: swarm_init
-  when: inventory_hostname == groups['swarm_managers'][0] # only the first manager
+  when: inventory_hostname == groups['swarm_managers'][0] # only the first manager (Here node1)
 
 - name: Join swarm as manager
   docker_swarm:
@@ -28,7 +29,7 @@
     advertise_addr: "{{ workload_IP }}"
   when: 
     - inventory_hostname != groups['swarm_managers'][0]
-    - inventory_hostname in groups['swarm_managers']
+    - inventory_hostname in groups['swarm_managers'] #control can be add to the list
 
 - name: Join swarm as worker
   docker_swarm:
@@ -36,4 +37,4 @@
     remote_addrs: "{{ hostvars[groups['swarm_managers'][0]]['workload_IP'] }}"
     join_token: "{{ hostvars[groups['swarm_managers'][0]]['swarm_init']['swarm_facts']['JoinTokens']['Worker'] }}"
     advertise_addr: "{{ workload_IP }}"
-  when: inventory_hostname in groups['swarm_workers']
+  when: inventory_hostname in groups['swarm_workers'] #Only node2 as defined in inventory

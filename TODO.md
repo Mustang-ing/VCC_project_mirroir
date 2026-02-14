@@ -5,9 +5,9 @@
 - [ X ] VCC-004: Generate a jwks key for OIDC (RSA 4096 bits) --> To verified
 - [ X ] VCC-005: Add a new entrypoint for authelia and use it to replace the original --> To verified
 - [ X ] VCC-006: Create entrypoint for authelia. It should support replicated deployment --> To verified
-- [ ] VCC-007: Add a new entrypoint for forgejo and use it to replace the original
-- [ ] VCC-008: Create entrypoint for forgejo. It should support replicated deployments
-- [ ] VCC-009: Add a new entrypoint for grafana and use it to replace the original
+- [ X ] VCC-007: Add a new entrypoint for forgejo and use it to replace the original --> To verified
+- [ X ] VCC-008: Create entrypoint for forgejo. It should support replicated deployments --> To verified
+- [ ] VCC-009: Add a new entrypoint for grafana and use it to replace the original 
 - [ ] VCC-010: Create entrypoint for grafana. It should support replicated deployments
 - [ ] VCC-011: Configure Forgejo to use postgres
 - [ ] VCC-012: Configure docker compose for postgres

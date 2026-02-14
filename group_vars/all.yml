@@ -126,8 +126,8 @@ production_mode: false
 
 # postgres
 db_user: forgejo
-db_password: forgejo_pass
-db_name: forgejo
+db_password: forgejo_pass # TO CHANGE AT PROD LEVEL !
+db_name: forgejo  
 
 # authelia
 authelia_db_user: authelia

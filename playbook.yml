@@ -6,14 +6,14 @@
     - block:
       - debug:
           msg: "Building dynamic host list..."
+      # The 1st task will be used to add every node from the targets groups to the list of active_target
+      # active_targets are nodes that will served as a Swarm's workers
       - add_host:
           name: "{{ item }}" #Iterative variable 
           groups: active_targets # Name of the dynamic host list
-          #From the targets group from inventory, we retrieve the hostname of every targets
-          # And we add it to the active_targets list
         loop: "{{ groups['targets'] }}" 
-        #We add the control only one time
-      - when: include_controlnode_in_targets
+      - when: include_controlnode_in_targets # By default, this bool is false
+      # When false, control.vcc.local will also be included on the list
         add_host:
           name: "{{ groups['storage'][0] }}"
           groups: active_targets
@@ -30,7 +30,7 @@
 - hosts: storage
   tags: ['nfs-server']
   gather_facts: no
-  become: true
+  become: true # To get root priviligies
   roles:
     - network_facts
     - nfs_server
@@ -55,15 +55,17 @@
 #    - docker-swarm
 #    - docker-registry-node-config
 
-# docker compose
-- hosts: targets[0]
-  gather_facts: no
-  become: true
-  roles:
-    - { role: docker-images, tags: ['images', 'deploy'] }
-    - { role: compose-services, tags: ['services', 'deploy'] }
+# docker compose --> To use if you want only docker compose on node1 (compose-services role merged into swarm-services)
+# Can be interesting for debugging and to see that everything works 
+# Lauch only by node1
+#- hosts: targets[0]
+#  gather_facts: no
+#  become: true
+#  roles:
+#    - { role: docker-images, tags: ['images', 'deploy'] }
+#    - { role: compose-services, tags: ['services', 'deploy'] }
 
-# docker swarm
+# docker swarm - Should be the only running set of tasks in all cases
 #- hosts: targets[0]
 #  gather_facts: no
 #  become: true
