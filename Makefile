@@ -9,7 +9,6 @@ endef
 #
 # Configurable variables
 
-
 # Skipping roles
 SKIP ?= --skip-tags nfs-server,nfs-client
 # Path to the Python virtual environment

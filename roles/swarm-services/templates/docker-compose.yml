@@ -13,7 +13,7 @@ services:
       - "{{ data_dir }}/postgre:/var/lib/postgre"
     #We specify on which network the service will listen
     networks:
-      net:
+      net: # Potential issue here (I dunno if it's declared)
     restart: always
 
   forgejo:
@@ -27,7 +27,11 @@ services:
       start_period: 15s
     deploy:
       replicas: 2
+    #Information found on https://forgejo.org/docs/next/admin/installation/docker/
     environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      # The rest of the configuration is defined in the app.ini config file of Forgejo
     volumes:
       - "{{ data_dir }}/forgejo:/data"
       - "{{ data_dir }}/configs/forgejo/forgejo.ini:/conf/app.ini:ro"
@@ -35,7 +39,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - "{{ data_dir }}/certs/wildcard.crt:/usr/local/share/ca-certificates/wildcard.crt:ro"
     networks:
-      net:
+      net: # Same
 
   redis:
     image: redis:7-alpine
@@ -60,13 +64,30 @@ services:
       start_period: 60s
     secrets:
       - jwks_key
+
+    #Found on https://www.authelia.com/integration/deployment/docker/
     environment:
+    #If PUID and GUID are not set, Authelia container will run as root 
+    # To avoid this, it should run with the authelia user, if set
+    # - PUID = 1000 --> Found AUthelia user or create it on entrypoint 
+    # - PGID = 1000
+    # Then, we define the secrets here. These are valid for Docker Secret
+          AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: '/secrets/jwks_key'
+    #      AUTHELIA_SESSION_SECRET_FILE: '/secrets/SESSION_SECRET'
+    #      AUTHELIA_STORAGE_POSTGRES_PASSWORD_FILE: '/secrets/STORAGE_PASSWORD'
+    #      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: '/secrets/STORAGE_ENCRYPTION_KEY'
+
     deploy:
       replicas: 2
     volumes:
+    #We map the volumes from the container to datadir
+      - "{{ data_dir }}/configs/authelia:/config"
+
     networks:
       net:
 
+      
+#We specify the location of the secrets
 secrets:
   jwks_key:
     file: "{{ data_dir }}/jwks/jwks.key"

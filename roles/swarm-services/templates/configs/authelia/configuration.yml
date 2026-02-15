@@ -1,3 +1,4 @@
+#THis file is located at {{ data_dir }}/configs/authelia, where datadir=/data
 server:
   address: "tcp://0.0.0.0:{{ authelia_port }}"
 log:
@@ -12,7 +13,7 @@ authentication_backend:
     path: /config/users.yml
 
 session:
-  secret: "{{ lookup('password', '/dev/null', length=64) }}"
+  secret: "{{ lookup('password', '/dev/null', length=64) }}" # To replace 
   cookies:
     - name: authelia_session
       domain: {{ domain_name }}

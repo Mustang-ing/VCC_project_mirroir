@@ -52,8 +52,8 @@
     - network_facts
     - keepalive
     - docker
-#    - docker-swarm
-#    - docker-registry-node-config
+    - docker-swarm
+    - docker-registry-node-config
 
 # docker compose --> To use if you want only docker compose on node1 (compose-services role merged into swarm-services)
 # Can be interesting for debugging and to see that everything works 
@@ -66,13 +66,20 @@
 #    - { role: compose-services, tags: ['services', 'deploy'] }
 
 # docker swarm - Should be the only running set of tasks in all cases
-#- hosts: targets[0]
-#  gather_facts: no
-#  become: true
-#  roles:
-#    - certs
-#    - jwks-key
-#    - { role: network_facts, tags: ['services', 'deploy'] }
-#    - { role: docker-registry, tags: ['registry'] }
-#    - { role: docker-images, tags: ['images', 'deploy'] }
-#    - { role: swarm-services, tags: ['services', 'deploy'] }
+- hosts: targets[0]
+  gather_facts: no
+  become: true
+  roles:
+    - certs
+    - jwks-key
+    - { role: network_facts, tags: ['services', 'deploy'] }
+    - { role: docker-registry, tags: ['registry'] }
+    - { role: docker-images, tags: ['images', 'deploy'] }
+    - { role: swarm-services, tags: ['services', 'deploy'] }
+
+
+# registry: install only the local Docker registry
+# images: rebuild Docker images and push them to the local registry 
+# deploy: rebuild Docker images and deploy the complete VCC stack
+# services: deploy only the VCC stack (without rebuilding images)
+# update: update configuration files and apply stack changes
