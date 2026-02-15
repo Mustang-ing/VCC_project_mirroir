@@ -65,6 +65,14 @@
 #    - { role: docker-images, tags: ['images', 'deploy'] }
 #    - { role: compose-services, tags: ['services', 'deploy'] }
 
+#docker test - To make a CI/CD like test of the images
+
+- hosts: targets[0]
+  gather_facts: no
+  become: true
+  roles:
+    - docker-test
+
 # docker swarm - Should be the only running set of tasks in all cases
 - hosts: targets[0]
   gather_facts: no

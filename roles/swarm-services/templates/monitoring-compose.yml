@@ -8,6 +8,8 @@ services:
       - "{{ data_dir }}/loki_data:/loki"
     networks:
       net:
+    extra_host:
+      - "mon.vcc.local:192.168.255.100"
 
   grafana:
     image: "{{ registry_address }}/grafana"

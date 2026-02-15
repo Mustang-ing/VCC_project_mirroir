@@ -13,7 +13,7 @@ services:
       - "{{ data_dir }}/postgre:/var/lib/postgre"
     #We specify on which network the service will listen
     networks:
-      net: # Potential issue here (I dunno if it's declared)
+      net: # Already defined in traefik-compose.yml
     restart: always
 
   forgejo:
@@ -40,6 +40,10 @@ services:
       - "{{ data_dir }}/certs/wildcard.crt:/usr/local/share/ca-certificates/wildcard.crt:ro"
     networks:
       net: # Same
+    #We add extra host to access through hostname to services 
+    #We use the VIP provided by Keepalive
+    extra_host:
+      - "git.vcc.local:192.168.255.100"
 
   redis:
     image: redis:7-alpine
@@ -85,6 +89,9 @@ services:
 
     networks:
       net:
+
+    extra_hosts:                                                                                                  
+        - "auth.vcc.local:192.168.255.100"
 
       
 #We specify the location of the secrets

@@ -7,8 +7,8 @@ DB_NAME="grafanadb"
 DB_USER="grafana"
 DB_PASS="grafana_pass" #To modify to keep it secrets
 
-psql -U postgres -c "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}';"
-psql -U postgres -c "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER};"
+psql -U postgres -c "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}' IF NOT EXISTS;"
+psql -U postgres -c "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER} IF NOT EXISTS ;"
 psql -U postgres -d ${DB_NAME} -c "GRANT ALL PRIVILEGES ON SCHEMA public TO ${DB_USER};"
 psql -U postgres -d ${DB_NAME} -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO ${DB_USER};"
 
