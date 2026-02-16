@@ -38,10 +38,22 @@ identity_providers:
         key: |
           JWKS_PRIVATE_KEY_CONTENT
     clients:
-# generate all OIDC clients using authelia_oidc_clients variable
-#{% for c in authelia_oidc_clients %}
-# ...
-#{% endfor %}
+      # generate all OIDC clients using authelia_oidc_clients variable
+{% for c in authelia_oidc_clients %}
+      - client_id: {{c.id}}
+      client_secret: {{ c.secret }}
+      authorization_policy: {{c.authorization_policy}} 
+      token_endpoint_auth_method: {{c.token_endpoint_auth_method}}
+      public: {{c.public}}
+      redirect_uris:
+{% for uris in c.redirect_uris %}
+        - "{{ uris }}"
+{% endfor %}
+      scopes:
+{% for scope in c.scopes %}
+        - "{{ scope }}"
+{% endfor %}
+{% endfor %}
 
 storage:
   # local: 

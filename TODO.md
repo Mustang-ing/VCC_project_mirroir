@@ -16,11 +16,11 @@
 - [ X ] VCC-012c: Create the database and the user for Grafana --> To verified
 - [ X ] VCC-013: Configure docker compose for forgejo  --> To verified
 - [ X ] VCC-014: Configure docker compose for authelia --> To verified 
-- [ ] VCC-015: Enable HTTP to HTTPS redirection
+- [ X ] VCC-015: Enable HTTP to HTTPS redirection
 ----- Authelia configs -----------------
 - [ ] VCC-016a: Configure Grafana to use Authelia for authentication
-- [ ] VCC-016b: Add grafana OIDC client configuration
-- [ ] VCC-017: Update Authelia configuration (see comments below)
+- [ X ] VCC-016b: Add grafana OIDC client configuration
+- [ X ] VCC-017: Update Authelia configuration (see comments below)
 ----- Prometheus/Alloy configs -----------------
 - [ ] VCC-018: Enable configuration to export metrics to Prometheus (Authelia)
 - [ ] VCC-019: Configure Postgres exporter
