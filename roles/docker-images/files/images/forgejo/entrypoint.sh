@@ -4,8 +4,18 @@ set -eu # fail on error
 #Set retry variable to wait for Authelia
 RETRY=10
 
+#THis would have worked only outside the container :hostname -> d9bcd7076477
 #Use to extract the domain name as domainname return (none)
-DOMAIN_NAME=$(hostname -a | awk '{print $NF}' | cut -d. -f2-)
+#DOMAIN_NAME=$(hostname -a | awk '{print $NF}' | cut -d. -f2-)
+
+# default environment variables
+: "${DB_HOST:=192.168.255.100}"
+: "${DB_USER:=forgejo}"
+: "${DB_PASSWORD:=forgejo_pass}" #This need to be changed 
+
+#We export the password to automatically login to the postgre
+export PGPPASSWORD="$DB_PASSWORD" 
+
 # Make forgejo trust our TLS certificate
 update-ca-certificates
 
@@ -15,6 +25,7 @@ update-ca-certificates
 # Looks like it's missing the `sudo` executable
 # The "$@" is the actual cmd that you want to lauch with forego
 # We call the helper without the parenthesis (We are not in C !)
+#Potential issue over the usage of sudo (Not included in the image by default)
 forgejo_cli() { sudo -u git forgejo --config /data/gitea/conf/app.ini "$@"; }
 
 # Wait until database is alive
@@ -24,7 +35,7 @@ forgejo_cli() { sudo -u git forgejo --config /data/gitea/conf/app.ini "$@"; }
 # - c Execute a query
 #  > /dev/null 2>&1 : Output of the cmd is sent to void, but STDOUT is redirected into our condition
 echo "Checking if database is alive"
-while ! psql -h localhost -p 5432 -U git -c "SELECT 1;"\
+while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
         > /dev/null 2>&1 ; do
     echo "DB not avaible. Retrying..."
     sleep 2

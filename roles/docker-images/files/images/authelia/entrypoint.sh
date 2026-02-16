@@ -6,7 +6,7 @@ SECRET_FILE="/run/secrets/jwks_key"
 
 # TODO[VCC-006]: Create entrypoint for authelia. It should support replicated deployments
 
-# default environment variables
+# default environment variables - Can be overwriten
 : "${DB_HOST:=192.168.255.100}" #The DB is on another container not in this one (Don't use localhost)
 : "${DB_USER:=authelia}"
 : "${DB_PASSWORD:=authelia_pass}"
