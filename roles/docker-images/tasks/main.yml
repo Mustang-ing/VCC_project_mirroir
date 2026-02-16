@@ -4,6 +4,7 @@
     path: /opt/container-images
     state: directory
 
+#Role path is the curent path of the role that is played
 - name: Copy container images
   ansible.posix.synchronize:
     src: "{{ role_path }}/files/images/"

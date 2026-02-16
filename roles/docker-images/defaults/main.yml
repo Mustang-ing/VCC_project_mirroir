@@ -1,4 +1,5 @@
 ---
-docker_build_images: []
+docker_build_images: [] #Already defined in all.yml   - forgejo,authelia,grafana
+
 use_private_registry: false
 

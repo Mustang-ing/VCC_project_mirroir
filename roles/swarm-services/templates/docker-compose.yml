@@ -9,8 +9,12 @@ services:
       POSTGRES_USER: "{{ db_user }}" 
       POSTGRES_DB: "{{ db_name }}"
 
+    #In addition of the persistant volume for postgre, we need to map existing db-script with postgre container
     volumes:
       - "{{ data_dir }}/postgre:/var/lib/postgre"
+      # Warning run only if docker-entrypoint-initdb.d is empty (True only the 1st time)
+      - "{{ data_dir }}/configs/pgsql/01-authelia.sh:/docker-entrypoint-initdb.d/01-authelia.sql"
+      - "{{ data_dir }}/configs/pgsql/02-grafana.sh:/docker-entrypoint-initdb.d/02-grafana.sql"
     #We specify on which network the service will listen
     networks:
       net: # Already defined in traefik-compose.yml
@@ -86,6 +90,7 @@ services:
     volumes:
     #We map the volumes from the container to datadir
       - "{{ data_dir }}/configs/authelia:/config"
+      - "{{ jwks_key_path }}:/run/secrets/jwks_key"
 
     networks:
       net:

@@ -2,6 +2,7 @@
 set -e
 
 # TODO[VCC-012b]: Create the database and the user for Authelia
+# Located in {{ data_dir }}/configs/pgsql
 
 DB_NAME="autheliadb"
 DB_USER="authelia"

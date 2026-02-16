@@ -47,7 +47,8 @@ storage:
   # local: 
   #   path: /config/db.sqlite3
   postgres:
-    address: 'tcp://' # add the Postgres service hostname and port
+    #Warning the DB must be initialized for this to work
+    address: 'tcp://{{ domain_name}}:5432' # add the Postgres service hostname and port. It's on the vcc.local network
     database: {{ authelia_db }}
     schema: public
     username: {{ authelia_db_user }}

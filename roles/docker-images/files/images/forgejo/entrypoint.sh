@@ -24,7 +24,7 @@ forgejo_cli() { sudo -u git forgejo --config /data/gitea/conf/app.ini "$@"; }
 # - c Execute a query
 #  > /dev/null 2>&1 : Output of the cmd is sent to void, but STDOUT is redirected into our condition
 echo "Checking if database is alive"
-while ! pgsql -h localhost -p 5432 -U git -c "SELECT 1;"\
+while ! psql -h localhost -p 5432 -U git -c "SELECT 1;"\
         > /dev/null 2>&1 ; do
     echo "DB not avaible. Retrying..."
     sleep 2
@@ -34,7 +34,7 @@ echo "DB is avaible"
 
 
 # Check if it's the first run (see if /data/gitea/conf/app.ini exists)
-if [ ! -f /data/gitea/conf/app.ini]; then
+if [ ! -f /data/gitea/conf/app.ini ]; then
     echo "First run detected"
     mkdir -p /data/gitea
     mkdir -p /data/queues
@@ -52,10 +52,9 @@ fi
 
 # Create admin user (if it does not exists already)
 # use `forgejo_cli admin user list` and `forgejo_cli admin user create`
-ADMIN_IS_PRESENT=$(forgejo_cli admin user list | grep admin)
-if [! ADMIN_IS_PRESENT]; then
+if ! forgejo_cli admin user list | grep -q admin; then
     echo "Creation of the admin user..."
-    `forgejo_cli admin user create`
+    forgejo_cli admin user create
 fi
 
 # Wait until authentication server is alive
@@ -63,15 +62,16 @@ fi
 #  - check that the web server responds (better)
 #    Authelia exposes /api/health to check status
 #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
-while ! curl -kfsS https://auth.vcc.local/api/health | grep "{"status":"OK"}"
+while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}"ì'
 do
-    if [RETRY]; then
-        echo "Error : Unavle to contact Authelia server."
+    if [ "$RETRY" -le 0 ]; then
+        echo "Error : Unable to contact Authelia server."
         exit 1
     else
-        RETRY=$(RETRY - 1)
+        RETRY=$((RETRY - 1))
         echo "Waiting for the Authelia to startup..."
         sleep 5
+    fi
 done
 
 # Setup authentication (if it does not exist)
@@ -80,11 +80,11 @@ done
 #   --provider is openidConnect
 
 # If there is one line that mean we are just outputing the 1st column which is the default
-if [ $(forgejo_cli admin auth list | wc -l) eq 1]; then
+if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
     forgejo_cli admin auth add-oauth \
-     --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration`\
+     --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration"\
      --provider "openidConnect"
-
+fi
 # Execute the original entrypoint
 
 exec /app/entrypoint.sh "$@"
