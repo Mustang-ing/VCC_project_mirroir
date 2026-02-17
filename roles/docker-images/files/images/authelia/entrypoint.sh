@@ -4,10 +4,11 @@ set -eu # fail on error
 CONFIG="/config/configuration.yml"
 SECRET_FILE="/run/secrets/jwks_key"
 
+RETRY_DB=15
 # TODO[VCC-006]: Create entrypoint for authelia. It should support replicated deployments
 
-# default environment variables - Can be overwriten
-: "${DB_HOST:=192.168.255.100}" #The DB is on another container not in this one (Don't use localhost)
+# default environment variables - Can be overwriten 
+: "${DB_HOST:=db}" #The DB is on another container not in this one (Don't use localhost)
 : "${DB_USER:=authelia}"
 : "${DB_PASSWORD:=authelia_pass}"
 : "${DB_NAME:=autheliadb}"
@@ -22,19 +23,38 @@ SECRET_FILE="/run/secrets/jwks_key"
 # -w Is just a timeout
 echo "Waiting for DB at ${DB_HOST}..."
 while ! nc -w 1 "$DB_HOST" 5432 < /dev/null ; do
-    echo "DB is not available yet, retrying in 5 seconds..."
-    sleep 5
+    if [ "$RETRY_DB" -le 0 ]; then
+        echo "Error : Unable to contact Postgree server exiting."
+        exit 1
+    else
+        echo "DB is not available yet, retrying..."
+        RETRY_DB=$((RETRY_DB - 1))
+        sleep 5
+    fi
 done
-echo "DB is available, proceeding with initialization."
-
+echo "DB is available, proceeding with initialization. Waiting a bit to let it finish it's job"
+sleep 20
 
 # Check if Authelia has been configured before via /config/.authelia-configured config files
 if  [ ! -f /config/.authelia-configured ]; then
 
 echo "Configuration missing, generating a new one.."
+#Check that we have created this KEY FOR ONCEEEEEEEEEEEEEE 
+#ls -R -l /run/secrets
 # Inject jwks key from secrets to config of Authelia
 echo "Injecting jwks key from secrets"
 # keep space indentation for yaml (ugh!)
+#if [! -f /run/secrets/jwks_key ]; then 
+#    echo "Warning key is not found attempting to found it"
+#    if [! -f /run/secrets/jwks.key ]; then
+#        echo "The key is really missing it's over"
+#        exit 1
+#    else
+#        echo "The key has been found is path is /run/secrets/jwks.key"
+#        exit 1
+#    fi
+#fi
+
 JWKS_KEY=$(sed 's/^/          /' "$SECRET_FILE")
 sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
     r /dev/stdin
@@ -42,6 +62,9 @@ sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
 }' "$CONFIG" <<EOF
 $JWKS_KEY
 EOF
+
+echo $JWKS_KEY
+
 
 echo "Initialize Authelia database schema"
 authelia storage migrate up -c "$CONFIG"

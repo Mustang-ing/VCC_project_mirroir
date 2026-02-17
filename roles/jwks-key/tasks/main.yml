@@ -2,7 +2,7 @@
 # TODO[VCC-004]: Generate a jwks key for OIDC (RSA 4096 bits)
 # (see jwks_key_path variable in group_vars/all.yml)
 # The generated key will be automatically injected in Authelia config using the entrypoint script of the Authelia container
-
+# The full path of the key is /data/jwks/jwks.key
 - name: Create the directory for the key
   ansible.builtin.file:
     path: "{{jwks_key_path}}"
@@ -12,5 +12,5 @@
   command: >
     openssl genpkey
     -algorithm RSA
-    -out "{{jwks_key_path}}/jwks_key"
+    -out "{{jwks_key_path}}/jwks.key"
     -pkeyopt rsa_keygen_bits:4096

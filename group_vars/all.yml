@@ -137,7 +137,7 @@ authelia_url: "https://auth.{{ domain_name }}"
 authelia_port: 9091
 authelia_port_metrics: 9959
 # this path is for the Ansible role to generate the jwks key
-jwks_key_path: "{{ data_dir }}/jwks/"
+jwks_key_path: "{{ data_dir }}/jwks"
 # OIDC clients list
 authelia_oidc_clients:
   # forgejo client

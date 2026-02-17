@@ -3,13 +3,14 @@ set -eu # fail on error
 
 #Set retry variable to wait for Authelia
 RETRY=10
+RETRY_DB=15
 
 #THis would have worked only outside the container :hostname -> d9bcd7076477
 #Use to extract the domain name as domainname return (none)
 #DOMAIN_NAME=$(hostname -a | awk '{print $NF}' | cut -d. -f2-)
 
 # default environment variables
-: "${DB_HOST:=192.168.255.100}"
+: "${DB_HOST:=db}"
 : "${DB_USER:=forgejo}"
 : "${DB_PASSWORD:=forgejo_pass}" #This need to be changed 
 
@@ -26,7 +27,7 @@ update-ca-certificates
 # The "$@" is the actual cmd that you want to lauch with forego
 # We call the helper without the parenthesis (We are not in C !)
 #Potential issue over the usage of sudo (Not included in the image by default)
-forgejo_cli() { sudo -u git forgejo --config /data/gitea/conf/app.ini "$@"; }
+forgejo_cli() { su git -c "forgejo --config /data/gitea/conf/app.ini $*"; }
 
 # Wait until database is alive
 #  - port alive                         (bad)
@@ -35,12 +36,34 @@ forgejo_cli() { sudo -u git forgejo --config /data/gitea/conf/app.ini "$@"; }
 # - c Execute a query
 #  > /dev/null 2>&1 : Output of the cmd is sent to void, but STDOUT is redirected into our condition
 echo "Checking if database is alive"
-while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
-        > /dev/null 2>&1 ; do
-    echo "DB not avaible. Retrying..."
-    sleep 2
-done 
-echo "DB is avaible"
+
+while ! nc -w 1 "$DB_HOST" 5432 < /dev/null ; do
+    if [ "$RETRY_DB" -le 0 ]; then
+        echo "Error : Unable to contact Postgree server exiting."
+        exit 1
+    else
+        echo "DB is not available yet, retrying..."
+        RETRY_DB=$((RETRY_DB - 1))
+        sleep 5
+    fi
+done
+echo "DB is available, proceeding with initialization. Waiting a bit to let it finish it's job"
+sleep 20
+
+
+#while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
+#        > /dev/null 2>&1 ; do
+#    if [ "$RETRY_DB" -le 0 ]; then
+#        echo "Error : Unable to contact Postgree server exiting."
+#        exit 1
+#    else
+#        echo "DB not avaible. Retrying..."
+#        RETRY_DB=$((RETRY_DB - 1))
+#        sleep 5
+#    fi
+#done 
+#echo "DB is avaible"
+#sleep 20
 
 
 
@@ -73,17 +96,18 @@ fi
 #  - check that the web server responds (better)
 #    Authelia exposes /api/health to check status
 #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
-while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}"ì'
+while ! curl -fsS https://authelia:9091/api/health | grep '"status":"OK"'
 do
     if [ "$RETRY" -le 0 ]; then
-        echo "Error : Unable to contact Authelia server."
+        echo "Error: Unable to contact Authelia server."
         exit 1
     else
         RETRY=$((RETRY - 1))
-        echo "Waiting for the Authelia to startup..."
+        echo "Waiting for Authelia to start..."
         sleep 5
     fi
 done
+
 
 # Setup authentication (if it does not exist)
 # use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
@@ -97,5 +121,6 @@ if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
      --provider "openidConnect"
 fi
 # Execute the original entrypoint
+
 
 exec /app/entrypoint.sh "$@"

@@ -8,8 +8,10 @@ services:
       - "{{ data_dir }}/loki_data:/loki"
     networks:
       net:
-    extra_host:
-      - "mon.vcc.local:192.168.255.100"
+    #Extra_hosts isn't allowed in swarm. We need to use /etc/host of every node
+    # Or Traefik with labels
+    #extra_hosts:
+    #  - "mon.vcc.local:192.168.255.100"
 
   grafana:
     image: "{{ registry_address }}/grafana"

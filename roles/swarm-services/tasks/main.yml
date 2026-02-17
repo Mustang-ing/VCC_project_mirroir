@@ -80,18 +80,33 @@
   loop_control:
     label: "{{ item.path }}"
 
-# start services
+  # start services
 
-- name: Deploy stack from a compose file
-  community.docker.docker_stack:
+- name: Create and start services - Docker Compose
+  community.docker.docker_compose_v2:
+    project_name: vcc
+    project_src: /opt/
+    files:  "{{ ['/opt/'] | product(stack_file_names) | map('join') | list }}" # this is evil
     state: present
-    name: vcc
-    prune: true
-    detach: false
-  #  with_registry_auth: true
-    compose: "{{ ['/opt/'] | product(stack_file_names) | map('join') | list }}" # this is evil
   # retry the task that may fail
   retries: 3
   delay: 1
   register: result
   until: result is not failed
+
+
+# start services 
+
+#- name: Deploy stack from a compose file
+#  community.docker.docker_stack:
+#    state: present
+#    name: vcc
+#    prune: true
+#    detach: false
+#  #  with_registry_auth: true
+#    compose: "{{ ['/opt/'] | product(stack_file_names) | map('join') | list }}" # this is evil
+#  # retry the task that may fail
+#  retries: 3
+#  delay: 1
+#  register: result
+#  until: result is not failed

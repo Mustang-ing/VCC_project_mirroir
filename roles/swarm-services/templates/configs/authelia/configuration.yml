@@ -37,30 +37,31 @@ identity_providers:
         # DO NOT EDIT THIS VALUE HERE
         key: |
           JWKS_PRIVATE_KEY_CONTENT
+        # generate all OIDC clients using authelia_oidc_clients variable
     clients:
-      # generate all OIDC clients using authelia_oidc_clients variable
 {% for c in authelia_oidc_clients %}
-      - client_id: {{c.id}}
-      client_secret: {{ c.secret }}
-      authorization_policy: {{c.authorization_policy}} 
-      token_endpoint_auth_method: {{c.token_endpoint_auth_method}}
-      public: {{c.public}}
-      redirect_uris:
+      - client_id: {{ c.id }}
+        client_secret: {{ c.secret }}
+        authorization_policy: {{ c.authorization_policy }}
+        token_endpoint_auth_method: {{ c.token_endpoint_auth_method }}
+        public: {{ c.public }}
+        redirect_uris:
 {% for uris in c.redirect_uris %}
-        - "{{ uris }}"
+          - "{{ uris }}"
 {% endfor %}
-      scopes:
+        scopes:
 {% for scope in c.scopes %}
-        - "{{ scope }}"
+          - "{{ scope }}"
 {% endfor %}
 {% endfor %}
+
 
 storage:
   # local: 
   #   path: /config/db.sqlite3
   postgres:
     #Warning the DB must be initialized for this to work
-    address: 'tcp://{{ domain_name}}:5432' # add the Postgres service hostname and port. It's on the vcc.local network
+    address: 'tcp://db:5432' # add the Postgres service hostname and port. It's on the vcc.local network
     database: {{ authelia_db }}
     schema: public
     username: {{ authelia_db_user }}
@@ -74,3 +75,14 @@ notifier:
     filename: /config/notification.txt
 
 # TODO[VCC-018]: Enable configuration to export metrics to Prometheus (Authelia)
+#telemetry:
+#  metrics:
+#    enabled: false
+#    address: 'tcp://:9959/metrics'
+#    buffers:
+#      read: 4096
+#      write: 4096
+#    timeouts:
+#      read: '6s'
+#      write: '6s'
+#      idle: '30s'
