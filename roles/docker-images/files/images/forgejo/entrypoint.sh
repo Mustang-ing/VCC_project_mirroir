@@ -96,18 +96,17 @@ fi
 #  - check that the web server responds (better)
 #    Authelia exposes /api/health to check status
 #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
-while ! curl -fsS https://authelia:9091/api/health | grep '"status":"OK"'
+while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}"'
 do
     if [ "$RETRY" -le 0 ]; then
-        echo "Error: Unable to contact Authelia server."
+        echo "Error : Unable to contact Authelia server."
         exit 1
     else
         RETRY=$((RETRY - 1))
-        echo "Waiting for Authelia to start..."
+        echo "Waiting for the Authelia to startup..."
         sleep 5
     fi
 done
-
 
 # Setup authentication (if it does not exist)
 # use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
