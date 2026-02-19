@@ -17,15 +17,7 @@ RETRY_DB=15
 : "${FORGEJO_ADMIN_PASSWORD:=admin}"
 : "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
 : "${FORGEJO_OIDC_URL:=https://auth.vcc.local}"
-: "${FORGEJO_OIDC_CLIENT_ID:=forgejo}" #Normaly should be changed for a unique value for every client. We could generate a 64 ranndom characters with openssl or authelia crypto rand
-#Check  https://www.authelia.com/reference/guides/generating-secure-values/#generating-a-random-alphanumeric-string for more information
-: "${FORGEJO_OIDC_CLIENT_SECRET:=forgejo_secret}"   #Idem should be changed
-: "${VAULTED_FORGEJO_OIDC_CLIENT_SECRET:=$ANSIBLE_VAULT;1.1;AES256
-          66346535376234323063643666643232373236306664343434353530616538333338613266646536
-          3339643030636337333834633637356635363365303065630a313565343563346663313162336234
-          35343333663437326462663263666630393536393837353234633932336133653532623737666537
-          3633306239376336340a386637303533303436636166376338346137353137356232653531653233
-          66613835656566656165333138326163616232346430383938613530333430353666}" #No comment
+
 
 #We export the password to automatically login to the postgre
 export PGPPASSWORD="$DB_PASSWORD" 
