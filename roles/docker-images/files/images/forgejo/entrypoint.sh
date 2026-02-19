@@ -13,6 +13,19 @@ RETRY_DB=15
 : "${DB_HOST:=db}"
 : "${DB_USER:=forgejo}"
 : "${DB_PASSWORD:=forgejo_pass}" #This need to be changed 
+: "${FORGEJO_ADMIN_USER:=siteadmin}"
+: "${FORGEJO_ADMIN_PASSWORD:=admin}"
+: "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
+: "${FORGEJO_OIDC_URL:=https://auth.vcc.local}"
+: "${FORGEJO_OIDC_CLIENT_ID:=forgejo}" #Normaly should be changed for a unique value for every client. We could generate a 64 ranndom characters with openssl or authelia crypto rand
+#Check  https://www.authelia.com/reference/guides/generating-secure-values/#generating-a-random-alphanumeric-string for more information
+: "${FORGEJO_OIDC_CLIENT_SECRET:=forgejo_secret}"   #Idem should be changed
+: "${VAULTED_FORGEJO_OIDC_CLIENT_SECRET:=$ANSIBLE_VAULT;1.1;AES256
+          66346535376234323063643666643232373236306664343434353530616538333338613266646536
+          3339643030636337333834633637356635363365303065630a313565343563346663313162336234
+          35343333663437326462663263666630393536393837353234633932336133653532623737666537
+          3633306239376336340a386637303533303436636166376338346137353137356232653531653233
+          66613835656566656165333138326163616232346430383938613530333430353666}" #No comment
 
 #We export the password to automatically login to the postgre
 export PGPPASSWORD="$DB_PASSWORD" 
@@ -86,9 +99,16 @@ fi
 
 # Create admin user (if it does not exists already)
 # use `forgejo_cli admin user list` and `forgejo_cli admin user create`
+# Information found on https://forgejo.org/docs/next/admin/command-line/#admin-user-create
+#This steps is the configuration of the admin user (Like Wordpress)
+#We should pass parameters to the cmd to initialize the command
 if ! forgejo_cli admin user list | grep -q admin; then
     echo "Creation of the admin user..."
-    forgejo_cli admin user create
+    forgejo_cli admin user create \
+        --username "${FORGEJO_ADMIN_USER}" \
+        --password "${FORGEJO_ADMIN_PASSWORD}" \
+        --email "${FORGEJO_ADMIN_EMAIL}" \
+        --admin
 fi
 
 # Wait until authentication server is alive
@@ -96,7 +116,7 @@ fi
 #  - check that the web server responds (better)
 #    Authelia exposes /api/health to check status
 #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
-while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}"'
+while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}'
 do
     if [ "$RETRY" -le 0 ]; then
         echo "Error : Unable to contact Authelia server."
@@ -108,18 +128,22 @@ do
     fi
 done
 
-# Setup authentication (if it does not exist)
+# Setup authentication (if it does not exist) - This part is to setup the OICD connection between Forgejo and Authelia
+# We configure the information Forgejo send to OICD after a user login and authorization part
+
 # use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
 #   --auto-discover-url is `https://auth.{{domain_name}}/.well-known/openid-configuration`
 #   --provider is openidConnect
 
 # If there is one line that mean we are just outputing the 1st column which is the default
 if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
+    echo "Adding OAuth settings..."
     forgejo_cli admin auth add-oauth \
      --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration"\
      --provider "openidConnect"
 fi
 # Execute the original entrypoint
+echo "Configuration finished, executing original entrypoint.."
 
-
-exec /app/entrypoint.sh "$@"
+# In Forgejo entrypoint is on /usr/bin/ WHY THOUGH ?!?
+exec /usr/bin/entrypoint "$@"

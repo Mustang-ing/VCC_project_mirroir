@@ -1,4 +1,5 @@
 ---
+#Certificates are necessary to use https 
 - name: Check if certificate already exists
   ansible.builtin.stat:
     path: "{{ data_dir }}/certs/wildcard.crt"
