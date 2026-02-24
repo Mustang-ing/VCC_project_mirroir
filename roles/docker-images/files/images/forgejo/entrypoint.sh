@@ -17,6 +17,9 @@ RETRY_DB=15
 : "${FORGEJO_ADMIN_PASSWORD:=admin}"
 : "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
 : "${FORGEJO_OIDC_URL:=https://auth.vcc.local}"
+: "${FORGEJO_OIDC_CLIENT_ID:=forgejo}" #Normaly should be changed for a unique value for every client. We could generate a 64 ranndom characters with openssl or authelia crypto rand
+#Check  https://www.authelia.com/reference/guides/generating-secure-values/#generating-a-random-alphanumeric-string for more information
+: "${FORGEJO_OIDC_CLIENT_SECRET:=forgejo_secret}"   #Idem should be changed
 
 
 #We export the password to automatically login to the postgre
@@ -122,7 +125,8 @@ done
 
 # Setup authentication (if it does not exist) - This part is to setup the OICD connection between Forgejo and Authelia
 # We configure the information Forgejo send to OICD after a user login and authorization part
-
+# Information found on https://www.authelia.com/integration/openid-connect/clients/forgejo/
+#and https://forgejo.org/docs/next/admin/command-line/#admin-auth-add-oauth
 # use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
 #   --auto-discover-url is `https://auth.{{domain_name}}/.well-known/openid-configuration`
 #   --provider is openidConnect
@@ -132,7 +136,14 @@ if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
     echo "Adding OAuth settings..."
     forgejo_cli admin auth add-oauth \
      --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration"\
-     --provider "openidConnect"
+     --name "authelia" \
+     --provider "openidConnect" \
+     --key "forgejo" \
+     --secret "forgejo_secret" \
+     --scopes " openid email profile groups " \
+
+
+
 fi
 # Execute the original entrypoint
 echo "Configuration finished, executing original entrypoint.."
