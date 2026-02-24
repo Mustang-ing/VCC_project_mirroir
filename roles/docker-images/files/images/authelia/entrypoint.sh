@@ -38,23 +38,11 @@ sleep 20
 # Check if Authelia has been configured before via /config/.authelia-configured config files
 if  [ ! -f /config/.authelia-configured ]; then
 
-echo "Configuration missing, generating a new one.."
-#Check that we have created this KEY FOR ONCEEEEEEEEEEEEEE 
-#ls -R -l /run/secrets
-# Inject jwks key from secrets to config of Authelia
-echo "Injecting jwks key from secrets"
-# keep space indentation for yaml (ugh!)
-#if [! -f /run/secrets/jwks_key ]; then 
-#    echo "Warning key is not found attempting to found it"
-#    if [! -f /run/secrets/jwks.key ]; then
-#        echo "The key is really missing it's over"
-#        exit 1
-#    else
-#        echo "The key has been found is path is /run/secrets/jwks.key"
-#        exit 1
-#    fi
-#fi
+    echo "Configuration missing, generating a new one.."
 
+    echo "Injecting jwks key from secrets"
+
+# keep space indentation for yaml (ugh!)
 JWKS_KEY=$(sed 's/^/          /' "$SECRET_FILE")
 sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
     r /dev/stdin
@@ -63,14 +51,12 @@ sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
 $JWKS_KEY
 EOF
 
-echo "Initialize Authelia database schema"
-authelia storage migrate up -c "$CONFIG"
+    echo "Initialize Authelia database schema"
+    authelia storage migrate up -c "$CONFIG"
 
-# Mark Authelia as configured
-touch /config/.authelia-configured
-
-echo "Configuration finished."
-
+    # Mark Authelia as configured
+    touch /config/.authelia-configured
+    echo "Configuration finished."
 fi
 
 echo "Configuration found, executing original entrypoint.."

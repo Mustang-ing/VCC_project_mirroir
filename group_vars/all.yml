@@ -171,6 +171,7 @@ authelia_oidc_clients:
   
 # forgejo
 # admin and root are reserved names
+#Check  https://www.authelia.com/reference/guides/generating-secure-values/#generating-a-random-alphanumeric-string for more information
 forgejo_admin_username: siteadmin
 forgejo_admin_password: admin
 forgejo_admin_email: admin@{{ domain_name }}

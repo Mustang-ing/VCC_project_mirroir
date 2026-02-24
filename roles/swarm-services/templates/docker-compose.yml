@@ -11,7 +11,7 @@ services:
 
     #In addition of the persistant volume for postgre, we need to map existing db-script with postgre container
     volumes:
-      - "{{ data_dir }}/postgre:/var/lib/postgre"
+      - "{{ data_dir }}/postgre:/var/lib/postgresql/data"
       # Warning run only if docker-entrypoint-initdb.d is empty (True only the 1st time)
       - "{{ data_dir }}/configs/pgsql/01-authelia.sh:/docker-entrypoint-initdb.d/01-authelia.sh"
       - "{{ data_dir }}/configs/pgsql/02-grafana.sh:/docker-entrypoint-initdb.d/02-grafana.sh"

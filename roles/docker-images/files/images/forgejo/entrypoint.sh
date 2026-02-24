@@ -11,19 +11,15 @@ RETRY_DB=15
 
 # default environment variables
 : "${DB_HOST:=db}"
+: "${DB_NAME:=forgejo}"
 : "${DB_USER:=forgejo}"
 : "${DB_PASSWORD:=forgejo_pass}" #This need to be changed 
 : "${FORGEJO_ADMIN_USER:=siteadmin}"
 : "${FORGEJO_ADMIN_PASSWORD:=admin}"
 : "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
 : "${FORGEJO_OIDC_URL:=https://auth.vcc.local}"
-: "${FORGEJO_OIDC_CLIENT_ID:=forgejo}" #Normaly should be changed for a unique value for every client. We could generate a 64 ranndom characters with openssl or authelia crypto rand
-#Check  https://www.authelia.com/reference/guides/generating-secure-values/#generating-a-random-alphanumeric-string for more information
-: "${FORGEJO_OIDC_CLIENT_SECRET:=forgejo_secret}"   #Idem should be changed
 
 
-#We export the password to automatically login to the postgre
-export PGPPASSWORD="$DB_PASSWORD" 
 
 # Make forgejo trust our TLS certificate
 update-ca-certificates
@@ -50,27 +46,30 @@ while ! nc -w 1 "$DB_HOST" 5432 < /dev/null ; do
         echo "Error : Unable to contact Postgree server exiting."
         exit 1
     else
-        echo "DB is not available yet, retrying..."
+        echo "DB has not started yet, retrying..."
         RETRY_DB=$((RETRY_DB - 1))
         sleep 5
     fi
 done
-echo "DB is available, proceeding with initialization. Waiting a bit to let it finish it's job"
-sleep 20
+echo "DB is listenning on port 5432, checking it's readiness..."
 
+#We will generate the .pgpass file to allow direct login without a prompt for postgre
+echo "$DB_HOST:5432:$DB_NAME:$DB_USER:$DB_PASSWORD" > .pgpass
+chmod 0600 .pgpass 
+export PGPASSFILE=.pgpass
 
-#while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
-#        > /dev/null 2>&1 ; do
-#    if [ "$RETRY_DB" -le 0 ]; then
-#        echo "Error : Unable to contact Postgree server exiting."
-#        exit 1
-#    else
-#        echo "DB not avaible. Retrying..."
-#        RETRY_DB=$((RETRY_DB - 1))
-#        sleep 5
-#    fi
-#done 
-#echo "DB is avaible"
+while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
+        > /dev/null 2>&1 ; do
+    if [ "$RETRY_DB" -le 0 ]; then
+        echo "Error : Unable to contact Postgree server exiting."
+        exit 1
+    else
+        echo "DB not avaible. Retrying..."
+        RETRY_DB=$((RETRY_DB - 1))
+        sleep 5
+    fi
+done 
+echo "DB is ready"
 #sleep 20
 
 
@@ -88,6 +87,8 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
 
     # DB migration
      
+    echo "Migrating to database"
+
     forgejo_cli migrate
 fi
 
