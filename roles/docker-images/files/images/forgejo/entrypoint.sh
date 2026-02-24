@@ -87,7 +87,7 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
     chown -R git:git /data/queues
 
     # DB migration
-    echo "Initialize forgejo database"
+     
     forgejo_cli migrate
 fi
 
@@ -140,6 +140,9 @@ if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
      --provider "openidConnect" \
      --key "forgejo" \
      --secret "forgejo_secret" \
+     # If defined, ask for the following informations during the auth process. Openid is the default one 
+     #--scopes " openid email profile groups " \
+     
 
 
 fi

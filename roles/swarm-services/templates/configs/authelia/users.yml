@@ -1,3 +1,5 @@
+#This file list the register user that can authentificate during the login process. Curently, only the users admin and user1 are defined
+#The password are encryted using authelia crypto  
 users:
   admin:
     #  docker run --rm authelia/authelia:4.39.14 authelia crypto hash generate bcrypt --password "admin"

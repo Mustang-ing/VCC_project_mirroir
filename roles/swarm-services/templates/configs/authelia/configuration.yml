@@ -6,6 +6,7 @@ log:
 
 # TODO[VCC-017]: Update Authelia configuration (see comments below)
 
+#Used to defined how the authentification proceed and map the file taht list the registered users
 authentication_backend:
   password_reset:
     disable: true

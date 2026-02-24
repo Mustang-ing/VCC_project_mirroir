@@ -82,17 +82,17 @@
 
   # start services
 
-#- name: Create and start services - Docker Compose
-#  community.docker.docker_compose_v2:
-#    project_name: vcc
-#    project_src: /opt/
-#    files:  "{{ ['/opt/'] | product(stack_file_names) | map('join') | list }}" # this is evil
-#    state: present
+- name: Create and start services - Docker Compose
+  community.docker.docker_compose_v2:
+    project_name: vcc
+    project_src: /opt/
+    files:  "{{ ['/opt/'] | product(stack_file_names) | map('join') | list }}" # this is evil
+    state: present
   # retry the task that may fail
-#  retries: 3
-#  delay: 1
-#  register: result
-#  until: result is not failed
+  retries: 3
+  delay: 1
+  register: result
+  until: result is not failed
 
 
 # start services 
