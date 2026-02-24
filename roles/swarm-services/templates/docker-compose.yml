@@ -36,6 +36,7 @@ services:
       - USER_UID=1000
       - USER_GID=1000
       # The rest of the configuration is defined in the app.ini config file of Forgejo
+      # However secrest should be defined here
     volumes:
       - "{{ data_dir }}/forgejo:/data"
       - "{{ data_dir }}/configs/forgejo/forgejo.ini:/conf/app.ini:ro"

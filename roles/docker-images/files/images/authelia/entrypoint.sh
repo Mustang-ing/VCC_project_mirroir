@@ -63,9 +63,6 @@ sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
 $JWKS_KEY
 EOF
 
-echo $JWKS_KEY
-
-
 echo "Initialize Authelia database schema"
 authelia storage migrate up -c "$CONFIG"
 

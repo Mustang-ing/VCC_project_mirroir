@@ -140,8 +140,6 @@ if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
      --provider "openidConnect" \
      --key "forgejo" \
      --secret "forgejo_secret" \
-     --scopes " openid email profile groups " \
-
 
 
 fi
