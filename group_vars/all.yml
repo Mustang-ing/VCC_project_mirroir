@@ -73,8 +73,9 @@ swarm_force_reinit: true # force reinitialization of swarm on all nodes
 
 # swarm services configuration
 # Create directories to persist container data on {{ data_dir }}/[data_directory]
+#We should use this directory to bind volume with containers
 stack_data_directories:
-  - pgdata
+  - pgdata 
   - forgejo
   - redis
   - grafana

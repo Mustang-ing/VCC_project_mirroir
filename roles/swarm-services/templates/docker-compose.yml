@@ -9,9 +9,10 @@ services:
       POSTGRES_USER: "{{ db_user }}" 
       POSTGRES_DB: "{{ db_name }}"
 
+    #When defining bind volume, we should use the name of the /data/[service_name] and /data/configs to avoid persistance even with nuke option on
     #In addition of the persistant volume for postgre, we need to map existing db-script with postgre container
     volumes:
-      - "{{ data_dir }}/postgre:/var/lib/postgresql/data"
+      - "{{ data_dir }}/pgdata:/var/lib/postgresql/data"
       # Warning run only if docker-entrypoint-initdb.d is empty (True only the 1st time)
       - "{{ data_dir }}/configs/pgsql/01-authelia.sh:/docker-entrypoint-initdb.d/01-authelia.sh"
       - "{{ data_dir }}/configs/pgsql/02-grafana.sh:/docker-entrypoint-initdb.d/02-grafana.sh"
@@ -19,6 +20,7 @@ services:
     networks:
       net: # Already defined in traefik-compose.yml
     restart: always
+    stop_grace_period: 60s # TO define how much time before compose should SIGKILL the db
 
   forgejo:
     # TODO[VCC-013]: Configure docker compose for forgejo

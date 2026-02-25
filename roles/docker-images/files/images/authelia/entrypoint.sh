@@ -4,7 +4,6 @@ set -eu # fail on error
 CONFIG="/config/configuration.yml"
 SECRET_FILE="/run/secrets/jwks_key"
 
-RETRY_DB=15
 # TODO[VCC-006]: Create entrypoint for authelia. It should support replicated deployments
 
 # default environment variables - Can be overwriten 
@@ -23,14 +22,8 @@ RETRY_DB=15
 # -w Is just a timeout
 echo "Waiting for DB at ${DB_HOST}..."
 while ! nc -w 1 "$DB_HOST" 5432 < /dev/null ; do
-    if [ "$RETRY_DB" -le 0 ]; then
-        echo "Error : Unable to contact Postgree server exiting."
-        exit 1
-    else
-        echo "DB is not available yet, retrying..."
-        RETRY_DB=$((RETRY_DB - 1))
-        sleep 5
-    fi
+    echo "DB is not available yet, retrying..."
+    sleep 5
 done
 echo "DB is available, proceeding with initialization. Waiting a bit to let it finish it's job"
 sleep 20

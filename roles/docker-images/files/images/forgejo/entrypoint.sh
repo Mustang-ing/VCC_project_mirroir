@@ -1,9 +1,6 @@
 #!/bin/sh
 set -eu # fail on error
 
-#Set retry variable to wait for Authelia
-RETRY=10
-RETRY_DB=15
 
 #THis would have worked only outside the container :hostname -> d9bcd7076477
 #Use to extract the domain name as domainname return (none)
@@ -42,14 +39,8 @@ forgejo_cli() { su git -c "forgejo --config /data/gitea/conf/app.ini $*"; }
 echo "Checking if database is alive"
 
 while ! nc -w 1 "$DB_HOST" 5432 < /dev/null ; do
-    if [ "$RETRY_DB" -le 0 ]; then
-        echo "Error : Unable to contact Postgree server exiting."
-        exit 1
-    else
-        echo "DB has not started yet, retrying..."
-        RETRY_DB=$((RETRY_DB - 1))
-        sleep 5
-    fi
+    echo "DB has not started yet, retrying..."
+    sleep 5
 done
 echo "DB is listenning on port 5432, checking it's readiness..."
 
@@ -60,19 +51,11 @@ export PGPASSFILE=.pgpass
 
 while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
         > /dev/null 2>&1 ; do
-    if [ "$RETRY_DB" -le 0 ]; then
-        echo "Error : Unable to contact Postgree server exiting."
-        exit 1
-    else
-        echo "DB not avaible. Retrying..."
-        RETRY_DB=$((RETRY_DB - 1))
-        sleep 5
-    fi
+    echo "DB not avaible. Retrying..."
+    RETRY_DB=$((RETRY_DB - 1))
+    sleep 5
 done 
 echo "DB is ready"
-#sleep 20
-
-
 
 # Check if it's the first run (see if /data/gitea/conf/app.ini exists)
 if [ ! -f /data/gitea/conf/app.ini ]; then
@@ -114,14 +97,8 @@ fi
 #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
 while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}'
 do
-    if [ "$RETRY" -le 0 ]; then
-        echo "Error : Unable to contact Authelia server."
-        exit 1
-    else
-        RETRY=$((RETRY - 1))
-        echo "Waiting for the Authelia to startup..."
-        sleep 5
-    fi
+    echo "Waiting for the Authelia to startup..."
+    sleep 5
 done
 
 # Setup authentication (if it does not exist) - This part is to setup the OICD connection between Forgejo and Authelia
