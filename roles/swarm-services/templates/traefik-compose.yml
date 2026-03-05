@@ -11,7 +11,7 @@ services:
       - "--api.insecure={{ 'false' if production_mode else 'true' }}"
       # Enable the Docker Swarm provider (instead of Docker provider)
       - "--providers.docker=true"
-      - "--providers.docker.swarmMode=false"
+      - "--providers.docker.swarmMode=true"
       - "--providers.docker.exposedByDefault=false"
       - "--providers.docker.network=net"
       # dynamic config (for TLS certificates)
@@ -47,30 +47,6 @@ services:
     networks:
       net:
 #Enabling HTTPS isn't enough, for Traefik to reroute the incomming request, we need to add rules (Like port fowarding)
-
-  authelia:
-    labels:
-      - "traefik.enable=true"
-      #Defining rules for traefik
-      #1 - On any incomming request with auth.vcc.local or www.authvcc.local
-      - "traefik.http.routers.authelia.rule=Host(`auth.{{ domain_name }}`) || Host(`www.auth.{{ domain_name }}`)"
-      #2 - Reroute into a HTTPS request
-      - "traefik.http.routers.authelia.entrypoints=websecure"
-      #3 - Enabling TLS
-      - "traefik.http.routers.authelia.tls=true" 
-      #4 - Map on which port Traefik should reroute this request 
-      - "traefik.http.services.authelia.loadbalancer.server.port=9091"
-
-  forgejo:
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.forgejo.rule=Host(`git.{{ domain_name }}`) || Host(`www.git.{{ domain_name }}`)"
-      - "traefik.http.routers.forgejo.entrypoints=websecure"
-      - "traefik.http.routers.forgejo.tls=true" 
-      - "traefik.http.services.forgejo.loadbalancer.server.port=3200"
-
-
-
-
+# The labels previously defined move under deploy sections in docker-compose.yml
 networks:
   net:

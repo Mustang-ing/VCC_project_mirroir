@@ -66,7 +66,7 @@ vaulted_keepalive_auth_pass: !vault |
 # registry settings: private docker registry for swarm nodes
 use_private_registry: true
 registry_address: "registry.{{ domain_name }}:5000"
-registry_nuke_data_directory: true
+registry_nuke_data_directory: false
 
 # swarm settings
 swarm_force_reinit: true # force reinitialization of swarm on all nodes
@@ -81,7 +81,7 @@ stack_data_directories:
   - grafana
   - loki_data
   - prometheus_data
-stack_nuke_data_directories: true # you WILL lose your data
+stack_nuke_data_directories: false # you WILL lose your data
 
 # Set specific ownership/permissions for data directories
 stack_dir_permissions:

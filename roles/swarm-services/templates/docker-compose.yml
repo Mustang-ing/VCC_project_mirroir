@@ -33,6 +33,15 @@ services:
       start_period: 15s
     deploy:
       replicas: 1
+      labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.forgejo.rule=Host(`git.{{ domain_name }}`) || Host(`www.git.{{ domain_name }}`)"
+      - "traefik.http.routers.forgejo.entrypoints=websecure"
+      - "traefik.http.routers.forgejo.tls=true" 
+      - "traefik.http.services.forgejo.loadbalancer.server.port=3200"
+
+
+
     #Information found on https://forgejo.org/docs/next/admin/installation/docker/
     environment:
       - USER_UID=1000
@@ -71,8 +80,8 @@ services:
       test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:{{ authelia_port }}/api/health"]
       interval: 10s
       timeout: 5s
-      retries: 20
-      start_period: 60s
+      retries: 35
+      start_period: 90s
     #Found on https://www.authelia.com/integration/deployment/docker/
     environment:
     #If PUID and GUID are not set, Authelia container will run as root 
@@ -87,6 +96,18 @@ services:
 
     deploy:
       replicas: 1
+      labels:
+        - "traefik.enable=true"
+        #Defining rules for traefik
+        #1 - On any incomming request with auth.vcc.local or www.authvcc.local
+        - "traefik.http.routers.authelia.rule=Host(`auth.{{ domain_name }}`) || Host(`www.auth.{{ domain_name }}`)"
+        #2 - Reroute into a HTTPS request
+        - "traefik.http.routers.authelia.entrypoints=websecure"
+        #3 - Enabling TLS
+        - "traefik.http.routers.authelia.tls=true" 
+        #4 - Map on which port Traefik should reroute this request 
+        - "traefik.http.services.authelia.loadbalancer.server.port=9091"
+
     volumes:
     #We map the volumes from the container to datadir
       - "{{ data_dir }}/configs/authelia:/config"

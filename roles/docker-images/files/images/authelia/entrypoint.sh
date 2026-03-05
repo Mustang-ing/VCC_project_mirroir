@@ -4,6 +4,31 @@ set -eu # fail on error
 CONFIG="/config/configuration.yml"
 SECRET_FILE="/run/secrets/jwks_key"
 
+#To add locks, we first need to map a shared directory between the replicas
+# In our case, it's the directory "/config" from the bind volume (Docker-compose)
+LOCKDIR="/config/authelia-init-lock"
+#Then we need to write a helper to remove the directory once the critical task is over
+#Cleanup function to remove the directory in case of sudden exit 
+cleanup_perso() {
+    if [ -d /config/authelia-init-lock ];then
+    echo "Lock directory detected. Removing the lock..."
+    rmdir "$LOCKDIR" 2>/dev/null || echo "Warning: Could not remove lock directory" #Redirect stderr into the void
+    else
+        echo "Lock directory not found. Perhaps another replicas is locking."
+    fi
+}
+
+cleanup() {
+   [ -d "$LOCKDIR" ] && rmdir "$LOCKDIR" 2>/dev/null || true
+}
+trap cleanup EXIT # When the EXIT signal is sent cleanup is called
+# This particurlaly useful when the container who hold a lock fail to do an init process
+#Instead of blocking everyone (Because we would never delete the LOCKDIR) he execute this procedure before dying 
+#Compact version
+#cleanup() {
+#   [ -d "$LOCKDIR" ] && rmdir "$LOCKDIR" 2>/dev/null || true
+#}
+
 # TODO[VCC-006]: Create entrypoint for authelia. It should support replicated deployments
 
 # default environment variables - Can be overwriten 
@@ -30,10 +55,11 @@ sleep 20
 
 # Check if Authelia has been configured before via /config/.authelia-configured config files
 if  [ ! -f /config/.authelia-configured ]; then
+    if mkdir "$LOCKDIR";then
+        echo "Lock acquired"
+        echo "Configuration missing, generating a new one.."
 
-    echo "Configuration missing, generating a new one.."
-
-    echo "Injecting jwks key from secrets"
+        echo "Injecting jwks key from secrets"
 
 # keep space indentation for yaml (ugh!)
 JWKS_KEY=$(sed 's/^/          /' "$SECRET_FILE")
@@ -44,15 +70,27 @@ sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
 $JWKS_KEY
 EOF
 
-    echo "Initialize Authelia database schema"
-    authelia storage migrate up -c "$CONFIG"
+        echo "Initialize Authelia database schema"
+        if ! authelia storage migrate up -c "$CONFIG"; then
+            echo "Error: Database migration failed" >&2
+            exit 1
+        fi
 
-    # Mark Authelia as configured
-    touch /config/.authelia-configured
-    echo "Configuration finished."
+        # Mark Authelia as configured
+        touch /config/.authelia-configured
+        echo "Configuration finished, removing the lock..."
+        rmdir "$LOCKDIR"
+    #Case when a not her intance is configuring
+    else
+        while [ -d "$LOCKDIR" ]; do
+            echo "Another container is configuring Authelia, waiting..."
+            sleep 1
+        done
+        echo "Lock remove, skipping installation"
+    fi
 fi
 
-echo "Configuration found, executing original entrypoint.."
+echo "Configuration finished, executing original entrypoint.."
 
 # Execute the original entrypoint
 

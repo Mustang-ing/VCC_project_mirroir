@@ -1,10 +1,7 @@
 #!/bin/sh
 set -eu # fail on error
 
-
-#THis would have worked only outside the container :hostname -> d9bcd7076477
-#Use to extract the domain name as domainname return (none)
-#DOMAIN_NAME=$(hostname -a | awk '{print $NF}' | cut -d. -f2-)
+LOCKDIR="/conf/forgejo-init-lock"
 
 # default environment variables
 : "${DB_HOST:=db}"
@@ -16,9 +13,14 @@ set -eu # fail on error
 : "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
 : "${FORGEJO_OIDC_URL:=https://auth.vcc.local}"
 
-
+cleanup() {
+    echo "Cleanup of lock due to exit FLAG"
+   [ -d "$LOCKDIR" ] && rmdir "$LOCKDIR" 2>/dev/null || true
+}
+trap cleanup EXIT
 
 # Make forgejo trust our TLS certificate
+#By updating /etc/ssl/certs and ca-certificates.crt
 update-ca-certificates
 
 # TODO[VCC-008]: Create entrypoint for forgejo. It should support replicated deployments
@@ -52,80 +54,91 @@ export PGPASSFILE=.pgpass
 while ! psql -h "$DB_HOST" -p 5432 -U "$DB_USER" -c "SELECT 1;"\
         > /dev/null 2>&1 ; do
     echo "DB not avaible. Retrying..."
-    RETRY_DB=$((RETRY_DB - 1))
     sleep 5
 done 
 echo "DB is ready"
 
 # Check if it's the first run (see if /data/gitea/conf/app.ini exists)
 if [ ! -f /data/gitea/conf/app.ini ]; then
-    echo "First run detected"
-    mkdir -p /data/gitea
-    mkdir -p /data/queues
-    mkdir -p /data/gitea/conf
-    cp /conf/app.ini /data/gitea/conf/app.ini
-    # Fix permission for data directory
-    chown -R git:git /data/gitea
-    chown -R git:git /data/queues
+    if mkdir "$LOCKDIR";then
+        echo "Lock acquired"
+        echo "First run detected"
+        mkdir -p /data/gitea
+        mkdir -p /data/queues
+        mkdir -p /data/gitea/conf
+        cp /conf/app.ini /data/gitea/conf/app.ini
+        # Fix permission for data directory
+        chown -R git:git /data/gitea
+        chown -R git:git /data/queues
 
-    # DB migration
-     
-    echo "Migrating to database"
+        # DB migration
+        
+        echo "Migrating to database"
 
-    forgejo_cli migrate
-fi
+        forgejo_cli migrate
 
 
-# Create admin user (if it does not exists already)
-# use `forgejo_cli admin user list` and `forgejo_cli admin user create`
-# Information found on https://forgejo.org/docs/next/admin/command-line/#admin-user-create
-#This steps is the configuration of the admin user (Like Wordpress)
-#We should pass parameters to the cmd to initialize the command
-if ! forgejo_cli admin user list | grep -q admin; then
-    echo "Creation of the admin user..."
-    forgejo_cli admin user create \
-        --username "${FORGEJO_ADMIN_USER}" \
-        --password "${FORGEJO_ADMIN_PASSWORD}" \
-        --email "${FORGEJO_ADMIN_EMAIL}" \
-        --admin
-fi
 
-# Wait until authentication server is alive
-#  - port alive                         (bad)
-#  - check that the web server responds (better)
-#    Authelia exposes /api/health to check status
-#    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
-while ! curl -kfsS https://auth.vcc.local/api/health | grep '{"status":"OK"}'
-do
-    echo "Waiting for the Authelia to startup..."
-    sleep 5
-done
+        # Create admin user (if it does not exists already)
+        # use `forgejo_cli admin user list` and `forgejo_cli admin user create`
+        # Information found on https://forgejo.org/docs/next/admin/command-line/#admin-user-create
+        #This steps is the configuration of the admin user (Like Wordpress)
+        #We should pass parameters to the cmd to initialize the command
+        if ! forgejo_cli admin user list | grep -q admin; then
+            echo "Creation of the admin user..."
+            forgejo_cli admin user create \
+                --username "${FORGEJO_ADMIN_USER}" \
+                --password "${FORGEJO_ADMIN_PASSWORD}" \
+                --email "${FORGEJO_ADMIN_EMAIL}" \
+                --admin
+        fi
 
-# Setup authentication (if it does not exist) - This part is to setup the OICD connection between Forgejo and Authelia
-# We configure the information Forgejo send to OICD after a user login and authorization part
-# Information found on https://www.authelia.com/integration/openid-connect/clients/forgejo/
-#and https://forgejo.org/docs/next/admin/command-line/#admin-auth-add-oauth
-# use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
-#   --auto-discover-url is `https://auth.{{domain_name}}/.well-known/openid-configuration`
-#   --provider is openidConnect
+            # Wait until authentication server is alive
+        #  - port alive                         (bad)
+        #  - check that the web server responds (better)
+        #    Authelia exposes /api/health to check status
+        #    For example: curl -kfsS https://auth.vcc.local/api/health returns {"status":"OK"}
+        while ! curl -kfsS https://auth.vcc.local/api/health | grep -q '{"status":"OK"}'
+        do
+            echo "Waiting for the Authelia to startup..."
+            sleep 5
+        done
 
-# If there is one line that mean we are just outputing the 1st column which is the default
-if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
-    echo "Adding OAuth settings..."
-    forgejo_cli admin auth add-oauth \
-     --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration"\
-     --name "authelia" \
-     --provider "openidConnect" \
-     --key "forgejo" \
-     --secret "forgejo_secret" \
-     # If defined, ask for the following informations during the auth process. Openid is the default one 
-     #--scopes " openid email profile groups " \
-     
+        # Setup authentication (if it does not exist) - This part is to setup the OICD connection between Forgejo and Authelia
+        # We configure the information Forgejo send to OICD after a user login and authorization part
+        # Information found on https://www.authelia.com/integration/openid-connect/clients/forgejo/
+        #and https://forgejo.org/docs/next/admin/command-line/#admin-auth-add-oauth
+        # use `forgejo_cli admin auth list` and `forgejo_cli admin auth add-oauth`
+        #   --auto-discover-url is `https://auth.{{domain_name}}/.well-known/openid-configuration`
+        #   --provider is openidConnect
 
+        # If there is one line that mean we are just outputing the 1st column which is the default
+        if [ $(forgejo_cli admin auth list | wc -l) -eq 1 ]; then
+            echo "Adding OAuth settings..."
+            forgejo_cli admin auth add-oauth \
+            --auto-discover-url "https://auth.vcc.local/.well-known/openid-configuration"\
+            --name "authelia" \
+            --provider "openidConnect" \
+            --key "forgejo" \
+            --secret "forgejo_secret" \
+            # If defined, ask for the following informations during the auth process. Openid is the default one 
+            #--scopes " openid email profile groups " \
+
+            echo "Configuration finished, removing the lock"
+            rmdir "$LOCKDIR"
+
+        fi
+    else
+        while [ -d "$LOCKDIR" ]; do
+            echo "Another container is configuring Authelia, waiting..."
+            sleep 1
+        done
+        echo "Lock remove, skipping installation"
+    fi
 
 fi
 # Execute the original entrypoint
-echo "Configuration finished, executing original entrypoint.."
+echo " executing original entrypoint.."
 
 # In Forgejo entrypoint is on /usr/bin/ WHY THOUGH ?!?
 exec /usr/bin/entrypoint "$@"
