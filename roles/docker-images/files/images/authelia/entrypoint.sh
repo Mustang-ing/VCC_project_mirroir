@@ -53,13 +53,8 @@ done
 echo "DB is available, proceeding with initialization. Waiting a bit to let it finish it's job"
 sleep 20
 
-# Check if Authelia has been configured before via /config/.authelia-configured config files
-if  [ ! -f /config/.authelia-configured ]; then
-    if mkdir "$LOCKDIR";then
-        echo "Lock acquired"
-        echo "Configuration missing, generating a new one.."
-
-        echo "Injecting jwks key from secrets"
+ #Insertion of the key to JWKS_PRIVATE_KEY_CONTENT variable should always be done.
+ echo "Injecting jwks key from secrets"
 
 # keep space indentation for yaml (ugh!)
 JWKS_KEY=$(sed 's/^/          /' "$SECRET_FILE")
@@ -70,6 +65,11 @@ sed -i '/JWKS_PRIVATE_KEY_CONTENT/{
 $JWKS_KEY
 EOF
 
+# Check if Authelia has been configured before via /config/.authelia-configured config files
+if  [ ! -f /config/.authelia-configured ]; then
+    if mkdir "$LOCKDIR";then
+        echo "Lock acquired"
+        echo "Configuration missing, generating a new one..."
         echo "Initialize Authelia database schema"
         if ! authelia storage migrate up -c "$CONFIG"; then
             echo "Error: Database migration failed" >&2

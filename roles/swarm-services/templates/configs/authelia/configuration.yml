@@ -38,7 +38,7 @@ identity_providers:
         # DO NOT EDIT THIS VALUE HERE
         key: |
           JWKS_PRIVATE_KEY_CONTENT
-        # generate all OIDC clients using authelia_oidc_clients variable
+    # generate all OIDC clients using authelia_oidc_clients variable
     clients:
 {% for c in authelia_oidc_clients %}
       - client_id: {{ c.id }}

@@ -60,7 +60,7 @@ echo "DB is ready"
 
 # Check if it's the first run (see if /data/gitea/conf/app.ini exists)
 if [ ! -f /data/gitea/conf/app.ini ]; then
-    if mkdir "$LOCKDIR";then
+    if mkdir "$LOCKDIR"; then
         echo "Lock acquired"
         echo "First run detected"
         mkdir -p /data/gitea
@@ -120,7 +120,7 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
             --name "authelia" \
             --provider "openidConnect" \
             --key "forgejo" \
-            --secret "forgejo_secret" \
+            --secret "forgejo_secret" 
             # If defined, ask for the following informations during the auth process. Openid is the default one 
             #--scopes " openid email profile groups " \
 
@@ -135,8 +135,8 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
         done
         echo "Lock remove, skipping installation"
     fi
-
 fi
+
 # Execute the original entrypoint
 echo " executing original entrypoint.."
 

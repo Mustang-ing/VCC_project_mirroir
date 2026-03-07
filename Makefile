@@ -10,7 +10,7 @@ endef
 # Configurable variables
 
 # Skipping roles
-#SKIP ?= --skip-tags nfs-server,nfs-client
+SKIP ?= --skip-tags nfs-server,nfs-client
 # Path to the Python virtual environment
 VENV_PATH ?= /home/vagrant/.venv
 
