@@ -80,6 +80,10 @@ notifier:
   filesystem:
     filename: /config/notification.txt
 
+#Somethimes Authelia won't be able to contact the NTP server (For time sync). Since it's a blocking checks, we disable it. VMs are great really
+#  ntp:
+#    disable_startup_check: true
+
 # TODO[VCC-018]: Enable configuration to export metrics to Prometheus (Authelia)
 #telemetry:
 #  metrics:
