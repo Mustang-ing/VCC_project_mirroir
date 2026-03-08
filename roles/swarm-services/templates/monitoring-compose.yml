@@ -30,6 +30,8 @@ services:
       retries: 20
       start_period: 60s
     environment:
+    #Here we won't use the grafani.ini to setup grafana but directly ENV_VARS
+    #We overide env variables from grafana.ini from [section].key to GF_SECTION_KEY
       GF_SECURITY_ADMIN_USER: "{{ grafana_admin_user }}"
       GF_SECURITY_ADMIN_PASSWORD: "{{ grafana_admin_password }}"
       GF_SERVER_ROOT_URL: "https://mon.{{ domain_name }}"
@@ -41,6 +43,16 @@ services:
       GF_DATABASE_PASSWORD: "{{ grafana_db_password }}"
       # TODO[VCC-016a]: Configure Grafana to use Authelia for authentication
       # see https://grafana.com/docs/grafana/latest/setup-grafana/configure-access/configure-authentication/generic-oauth/
+      # Also this link for example: https://www.authelia.com/integration/openid-connect/clients/grafana/#environment-variables
+      GF_AUTH_GENERIC_OAUTH_ENABLED: "true"
+      GF_AUTH_GENERIC_OAUTH_CLIENT_ID: "{{ grafana_oidc_client_id}}"
+      GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET: "{{grafana_oidc_client_secret}}"
+      GF_AUTH_GENERIC_OAUTH_AUTH_URL: "https://auth.{{ domain_name }}/api/oidc/authorization" # Authorization endpoint of your OAuth2 provider.
+      GF_AUTH_GENERIC_OAUTH_API_URL:  "https://auth.{{ domain_name }}/api/oidc/userinfo" #Endpoint used to obtain user information compatible with OpenID UserInfo.
+      GF_AUTH_GENERIC_OAUTH_TOKEN_URL: "https://auth.{{ domain_name}}/api/oidc/token" #Endpoint used to obtain the OAuth2 access token.
+      GF_AUTH_GENERIC_OAUTH_SCOPES: "openid profile email groups"
+
+
     volumes:
       # to mount this volume it is necessary to give grafana user write permissions on the host folder
       # - "{{ data_dir }}/grafana:/var/lib/grafana"

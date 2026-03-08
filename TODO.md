@@ -18,7 +18,7 @@
 - [ X ] VCC-014: Configure docker compose for authelia
 - [ X ] VCC-015: Enable HTTP to HTTPS redirection
 ----- Authelia configs -----------------
-- [ ] VCC-016a: Configure Grafana to use Authelia for authentication
+- [ X ] VCC-016a: Configure Grafana to use Authelia for authentication
 - [ X ] VCC-016b: Add grafana OIDC client configuration
 - [ X ] VCC-017: Update Authelia configuration (see comments below)
 ----- Prometheus/Alloy configs -----------------

@@ -20,7 +20,8 @@ cleanup() {
 trap cleanup EXIT
 
 # Make forgejo trust our TLS certificate
-#By updating /etc/ssl/certs and ca-certificates.crt
+#By updating /etc/ssl/certs and ca-certificates.crt or any cert in /usr/local/share/ca-certificates 
+#It's because otherwise forgejo won't trus the JWKS key passed by Authelia since it's slef-signed
 update-ca-certificates
 
 # TODO[VCC-008]: Create entrypoint for forgejo. It should support replicated deployments
