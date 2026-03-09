@@ -144,7 +144,7 @@ authelia_oidc_clients:
   # forgejo client
   - id: "{{ forgejo_oidc_client_id}}"
     secret: "{{ forgejo_oidc_client_secret }}"
-    token_endpoint_auth_method: "client_secret_post"
+    token_endpoint_auth_method: "client_secret_basic"
     authorization_policy: "one_factor"
     public: false
     redirect_uris:
@@ -159,7 +159,10 @@ authelia_oidc_clients:
   #From https://www.authelia.com/integration/openid-connect/clients/grafana/
   - id: "{{ grafana_oidc_client_id}}"
     secret: "{{ grafana_oidc_client_secret }}"
-    token_endpoint_auth_method: "client_secret_post"
+    #Auth_method set how the credentials are base in the HTTP Request
+    # client_secret_basic : Secrets are passed in the URL but are encrypted
+    # client_secret_post : Secrets are store plain text on the POST body parameters -> Potentially insecure
+    token_endpoint_auth_method: "client_secret_basic"
     authorization_policy: "one_factor"
     public: false
     redirect_uris: 
