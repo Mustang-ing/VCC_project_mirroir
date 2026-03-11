@@ -76,11 +76,6 @@ prometheus.scrape "cadvisor_scraper" {
   forward_to = [prometheus.relabel.metrics.receiver]
 }
 
-// pgsql (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.postgres/)
-// TODO[VCC-019]: Configure Postgres exporter
-
-// redis (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.redis/)
-// TODO[VCC-021]: Configure Redis exporter
 
 // traefik
 

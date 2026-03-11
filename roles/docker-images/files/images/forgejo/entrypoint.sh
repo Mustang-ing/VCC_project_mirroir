@@ -85,6 +85,8 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
         # Information found on https://forgejo.org/docs/next/admin/command-line/#admin-user-create
         #This steps is the configuration of the admin user (Like Wordpress)
         #We should pass parameters to the cmd to initialize the command
+        #Warning this command also PING the database at the end of the migration process
+        #If it's not ready other continaiers will skipp the rest of the config
         if ! forgejo_cli admin user list | grep -q admin; then
             echo "Creation of the admin user..."
             forgejo_cli admin user create \

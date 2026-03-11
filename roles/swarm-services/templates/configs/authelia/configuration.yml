@@ -18,7 +18,8 @@ session:
   #Ansible Jinja templating tool do the following
   # 1 - Check if the target file exist (2nd argt), in our case it will be always empty (/dev/null)
   # 2- Generate a 64 random password
-  secret: "{{ lookup('password', '/dev/null', length=64) }}" # To replace -> This is actually more critical, if not changed authelia cannot start after a restart
+  #"{{ lookup('password', '/dev/null', length=64) }}"
+  secret: "Imagine_a_world_without_bugs85876%&%%" # To replace -> This is actually more critical, if not changed authelia cannot start after a restart
   #It's because, the newly generated key, won't match the previous random key is the DB (And thus lost forerver)
   cookies:
     - name: authelia_session
@@ -73,7 +74,7 @@ storage:
     username: {{ authelia_db_user }}
     password: {{ authelia_db_password }}
     timeout: 5s
-  encryption_key: "{{ lookup('password', '/dev/null', length=64) }}"
+  encryption_key: "No_encryption_key!5876587;:9yh8"
 
 notifier:
   disable_startup_check: true

@@ -81,7 +81,7 @@ stack_data_directories:
   - grafana
   - loki_data
   - prometheus_data
-stack_nuke_data_directories: true # you WILL lose your data
+stack_nuke_data_directories: false # you WILL lose your data
 
 # Set specific ownership/permissions for data directories
 stack_dir_permissions:
@@ -108,7 +108,7 @@ stack_config_directories:
   - grafana
   - alloy
   - prometheus
-stack_nuke_config_directories: true # you WILL lose your data
+stack_nuke_config_directories: false # you WILL lose your data
 
 # List of compose files to deploy the stack from roles/swarm-services/templates/
 stack_file_names:

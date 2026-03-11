@@ -30,7 +30,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
-      start_period: 15s
+      start_period: 30s #We should increase start period because of very slow PostgresSQL start
     deploy:
       replicas: 1
       labels:
