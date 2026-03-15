@@ -51,6 +51,14 @@ services:
       GF_AUTH_GENERIC_OAUTH_API_URL:  "https://auth.{{ domain_name }}/api/oidc/userinfo" #Endpoint used to obtain user information compatible with OpenID UserInfo.
       GF_AUTH_GENERIC_OAUTH_TOKEN_URL: "https://auth.{{ domain_name}}/api/oidc/token" #Endpoint used to obtain the OAuth2 access token.
       GF_AUTH_GENERIC_OAUTH_SCOPES: "openid profile email groups"
+      # When using OIDC, the authentification process should also return in which groups the connected user belong
+      #Curently in user.yml from Authelia, there two grous admins and users
+      #Since we are passing and we reclaim groups we need to map in which groups there are associated with
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH: "contains(groups[*], 'admins') && 'Admin' || 'Editor'"
+      #Short to : if the request contains in the OAuth2 ID token groups[group_name] and that groups names is admins, then the user is on the Admin role
+      # Otherwise he is on the Editor role (Cannot manage Grafana settings)
+      #Alternate scheme for Read-Only :  "contains(groups[*], 'admins') && 'Admin' || contains(groups[*], 'users') && 'Viewer' || 'Viewer'"
+      GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT: "false" #Ensure that in the event of failure to get the role_atribute_path, we will use auto_assign_org_role option who set Viewer by default 
 
 
     volumes:

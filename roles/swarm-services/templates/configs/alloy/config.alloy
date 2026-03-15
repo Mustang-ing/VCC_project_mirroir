@@ -76,6 +76,84 @@ prometheus.scrape "cadvisor_scraper" {
   forward_to = [prometheus.relabel.metrics.receiver]
 }
 
+// pgsql (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.postgres/)
+// Model [ "postgresql://username:password@localhost:5432/database_name?sslmode=disable" ] --> Expect a list of string
+// We use sys.env instead of env since the latter is deprecated
+
+// TODO[VCC-019]: Configure Postgres exporter
+//Here we configure the exporter to scrape (collect) metrics from Postgres
+//Remember that we pass ENV variables in the monitoring-compose file. This is why we use env()
+prometheus.exporter.postgres "postgres_exporter" {
+data_source_names = [ "postgresql://" + sys.env("DB_USER") + ":" + sys.env("DB_PASSWORD") + "@db:5432/" + sys.env("DB_NAME") + "?sslmode=disable" ] 
+}
+
+//We then defined the destination block 
+prometheus.scrape "postgres_metrics_scraper" {
+  targets = prometheus.exporter.postgres.postgres_exporter.targets 
+  job_name = "postgres_exporter"
+  forward_to = [prometheus.relabel.postgres_instance_nodefilter.receiver]
+}
+
+prometheus.relabel "postgres_instance_nodefilter" {
+  //Rule1 : Name of the metric "instance:vcc_db"
+    rule { 
+    target_label = "instance"
+    replacement  = "vcc_db"
+    action       = "replace"
+  }
+
+  //Rule2 : Adding information on which node PGSQL run
+  rule {
+    target_label = "host"
+    replacement  = env("NODE")
+    action       = "replace"
+  }
+
+  // keep only metrics from node1, avoid duplicates from other nodes
+  rule {
+    source_labels = ["host"]
+    regex         = "node1"
+    action        = "keep"
+  }
+
+  forward_to = [prometheus.relabel.metrics.receiver]
+
+}
+
+// redis (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.redis/)
+// TODO[VCC-021]: Configure Redis exporter
+prometheus.exporter.redis "redis_exporter" {
+    redis_addr = "redis:6379"
+}
+
+prometheus.scrape "redis_metrics_scraper" {
+  targets = prometheus.exporter.redis.redis_exporter.targets 
+  job_name = "redis_exporter"
+  forward_to = [prometheus.relabel.redis_instance_nodefilter.receiver]
+}
+
+prometheus.relabel "redis_instance_nodefilter" {
+    rule { 
+    target_label = "instance"
+    replacement  = "vcc_redis"
+    action       = "replace"
+  }
+
+  rule {
+    target_label = "host"
+    replacement  = env("NODE")
+    action       = "replace"
+  }
+
+  rule {
+    source_labels = ["host"]
+    regex         = "node1"
+    action        = "keep"
+  }
+
+  forward_to = [prometheus.relabel.metrics.receiver]
+
+}
 
 // traefik
 
@@ -142,6 +220,70 @@ prometheus.relabel "traefik_instance" {
 
 // authelia exporter
 // TODO[VCC-022]: Configure Authelia exporter
+// Info on : https://www.authelia.com/configuration/telemetry/metrics/
+//This relabel block target docker container. The goal is to find authelia containers and relabels their metrics
+discovery.relabel "authelia_targets" {
+  targets = discovery.docker.discovery_docker.targets
+
+  // keep only authelia service
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_swarm_service_name"]
+    regex         = "vcc_authelia"
+    action        = "keep"
+  }
+
+  // Build the scrap address by using the docker meta label and adding the ports adress 
+  rule {
+    source_labels = ["__meta_docker_network_ip"]
+    target_label  = "__address__"
+    replacement   = "$1:{{authelia_port}}"
+    action        = "replace"
+  }
+  /*
+  // Build the scrape address by stripping existing port and adding authelia metrics port
+rule {
+    source_labels = ["__address__"]
+    regex         = "([^:]+).*"
+    target_label  = "__address__"
+    replacement   = "$1:{{authelia_port}}"
+    action        = "replace"
+}
+*/
+
+  // Metrics path of Authelia (Where it listen)
+  // Default one in Alloy
+  rule {
+    target_label  = "__metrics_path__"
+    replacement   = "/metrics"
+    action        = "replace"
+  }
+
+  // Set the Metrics Exporter protocol method. Here it's HTTP
+  rule {
+    target_label  = "__scheme__"
+    replacement   = "http"
+    action        = "replace"
+  }
+
+  //Extraction of a clean name from the container discarding the random stuff
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_swarm_task_name"]
+    regex         = "([^.]+\\.[0-9]+).*"
+    target_label  = "instance"
+    replacement   = "$1"
+    action        = "replace"
+  }
+}
+
+
+prometheus.scrape "authelia_metrics" {
+  // set correct __address__, __metrics_path__, and instance labels
+  targets = discovery.relabel.authelia_targets.output
+  job_name = "authelia_exporter"
+  forward_to = [prometheus.relabel.metrics.receiver]
+}
+
+
 
 // forgejo exporter
 // TODO[VCC-023]: Configure Forgejo exporter
