@@ -236,7 +236,7 @@ discovery.relabel "authelia_targets" {
   rule {
     source_labels = ["__meta_docker_network_ip"]
     target_label  = "__address__"
-    replacement   = "$1:{{authelia_port}}"
+    replacement   = "$1:9959"
     action        = "replace"
   }
   /*
@@ -287,6 +287,66 @@ prometheus.scrape "authelia_metrics" {
 
 // forgejo exporter
 // TODO[VCC-023]: Configure Forgejo exporter
+discovery.relabel "forgejo_targets" {
+  targets = discovery.docker.discovery_docker.targets
+
+  // keep only forgejo service
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_swarm_service_name"]
+    regex         = "vcc_forgejo"
+    action        = "keep"
+  }
+
+  // Build the scrap address by using the docker meta label and adding the ports adress 
+  rule {
+    source_labels = ["__meta_docker_network_ip"]
+    target_label  = "__address__"
+    replacement   = "$1:3200"
+    action        = "replace"
+  }
+  /*
+  // Build the scrape address by stripping existing port and adding forgejo metrics port
+rule {
+    source_labels = ["__address__"]
+    regex         = "([^:]+).*"
+    target_label  = "__address__"
+    replacement   = "$1:{{forgejo_port}}"
+    action        = "replace"
+}
+*/
+
+  // Metrics path of forgejo (Where it listen)
+  // Default one in Alloy
+  rule {
+    target_label  = "__metrics_path__"
+    replacement   = "/metrics"
+    action        = "replace"
+  }
+
+  // Set the Metrics Exporter protocol method. Here it's HTTP
+  rule {
+    target_label  = "__scheme__"
+    replacement   = "http"
+    action        = "replace"
+  }
+
+  //Extraction of a clean name from the container discarding the random stuff
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_swarm_task_name"]
+    regex         = "([^.]+\\.[0-9]+).*"
+    target_label  = "instance"
+    replacement   = "$1"
+    action        = "replace"
+  }
+}
+
+
+prometheus.scrape "forgejo_metrics" {
+  // set correct __address__, __metrics_path__, and instance labels
+  targets = discovery.relabel.forgejo_targets.output
+  job_name = "forgejo_exporter"
+  forward_to = [prometheus.relabel.metrics.receiver]
+}
 
 // Define a relabeling rule to add the node name as a label
 prometheus.relabel "metrics" {

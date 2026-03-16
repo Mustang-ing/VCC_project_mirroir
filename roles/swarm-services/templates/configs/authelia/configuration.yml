@@ -25,6 +25,7 @@ session:
     - name: authelia_session
       domain: {{ domain_name }}
       authelia_url: https://auth.{{ domain_name }}
+      
   redis:
     host: redis
     port: 6379
@@ -89,7 +90,7 @@ notifier:
 telemetry:
   metrics:
     enabled: true
-    address: 'tcp://:9959/metrics'
+    address: 'tcp://:9959/metrics' #Define the listening port for Prometheus
     buffers:
       read: 4096
       write: 4096
