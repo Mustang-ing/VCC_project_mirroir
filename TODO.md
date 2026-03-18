@@ -22,12 +22,12 @@
 - [ X ] VCC-016b: Add grafana OIDC client configuration
 - [ X ] VCC-017: Update Authelia configuration (see comments below)
 ----- Prometheus/Alloy configs -----------------
-- [ ] VCC-018: Enable configuration to export metrics to Prometheus (Authelia)
-- [ ] VCC-019: Configure Postgres exporter
-- [ ] VCC-020: Enable configuration to export metrics to Prometheus (Forgejo)
-- [ ] VCC-021: Configure Redis exporter
-- [ ] VCC-022: Configure Authelia exporter
-- [ ] VCC-023: Configure Forgejo exporter
+- [ X ] VCC-018: Enable configuration to export metrics to Prometheus (Authelia)
+- [ X ] VCC-019: Configure Postgres exporter
+- [ X ] VCC-020: Enable configuration to export metrics to Prometheus (Forgejo)
+- [ X ] VCC-021: Configure Redis exporter
+- [ X ] VCC-022: Configure Authelia exporter
+- [ X ] VCC-023: Configure Forgejo exporter
 - [ ] VCC-024: Create meaningful Grafana dashboards (do NOT import ready-made dashboards)
 - [ ] VCC-025: Vault all cleartext secrets/passwords
 - [ ] VCC-026-FINAL: Verify all conditions before delivering the project
