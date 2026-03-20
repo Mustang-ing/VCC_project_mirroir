@@ -1,0 +1,9 @@
+# dashboards.yml
+# This file define where to found in the container side the dashboard and configure the name and title of the dashboard
+apiVersion: 1
+providers:
+  - name: "VCC Dashboards"
+    folder: "VCC Project Dashboard"
+    type: file
+    options:
+      path: /etc/grafana/dashboards

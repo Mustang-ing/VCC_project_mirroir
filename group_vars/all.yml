@@ -208,6 +208,11 @@ vaulted_grafana_oidc_client_secret: !vault |
           6166663730666235330a663335653538376633313834326637393638653766393538303363356235
           62636462373566363530643534633533666439336463393565333731393462613130
 grafana_port: 3000
+dashboard_names: 
+  - "VM_Dashboard.json"
+  - "Postgree_Dashboard.json"
+  - "Traefik_Request_Dashboard.json"
+  - "Forgejo_Dashboard.json"
 
 # alloy
 alloy_port: 9000

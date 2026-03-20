@@ -57,6 +57,8 @@
     paths: "{{ role_path }}/templates/configs/{{ item }}"
     file_type: file
     recurse: true
+    pattern: "*"
+    excludes: "*Dashboard.json" #More talk in the bottom
   loop: "{{ cfg_existing_dirs }}"
   register: template_files_raw
   when: cfg_existing_dirs | length > 0
@@ -80,8 +82,23 @@
   loop_control:
     label: "{{ item.path }}"
 
-  # start services
+  #Since dashboard contain variable that Jinja try to resolve (Since we also use Jinja templating on the Grafana for labels name)
+  #Therefore we will exclude the Dashbords files, manually add and copy them without using the template module
 
+- name: Find dashboard JSON files
+  ansible.builtin.find:
+    paths: "{{ role_path }}/templates/configs"
+    recurse: yes
+    patterns: "*Dashboard.json"
+  register: json_files
+
+- name: Copy dashboard JSON files
+  ansible.builtin.copy:
+    src: "{{ item.path }}"
+    dest: "{{ data_dir }}/configs/{{ item.path | relpath(role_path ~ '/templates/configs') }}"
+  loop: "{{ json_files.files | default([]) }}"
+  loop_control:
+    label: "{{ item.path }}"
 
 # start services 
 

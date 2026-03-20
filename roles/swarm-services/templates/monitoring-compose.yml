@@ -84,6 +84,12 @@ services:
       #     4) Export the dashboards and configure Grafana provisioning
       #        so they load automatically at startup.
       # required for SSO to work
+      #Dashboard to load 
+{% for dash_name in dashboard_names %}
+      - "{{ data_dir }}/configs/grafana//provisioning/dashboards/{{ dash_name }}:/etc/grafana/dashboards/{{ dash_name }}"
+{% endfor %}
+      - "{{ data_dir }}/configs/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro"
+
     networks:
       net:
 

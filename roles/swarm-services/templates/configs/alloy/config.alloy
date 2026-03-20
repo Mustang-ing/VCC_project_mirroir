@@ -49,6 +49,7 @@ loki.write "log_service" {
 // metrics collection
 
 // cadvisor (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.cadvisor/)
+// cadvisor is used to collect metrics from the containers
 prometheus.exporter.unix "host" {}
 
 prometheus.exporter.cadvisor "cadvisor_metrics" {
