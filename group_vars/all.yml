@@ -229,8 +229,8 @@ alloy_scrape_timeout: 10s
 # (use 'deactivate' to exit the virtualenv)
 
 # TODO[VCC-026-FINAL]: Verify all conditions before delivering the project
-#   1) Forgejo, Authelia, and Grafana must support multiple replicas and work correctly during scale up/down
-#   2) No ports should be exposed except those managed by Traefik
+#   1) Forgejo, Authelia, and Grafana must support multiple replicas and work correctly during scale up/down --> OK
+#   2) No ports should be exposed except those managed by Traefik --> to be done 
 #   3) No secrets or passwords must be left in plain text in the repository
 #   4) No named Docker volumes should exist (if they do, something is likely wrong)
 #   5) All group members must be able to explain and modify the project during the oral discussion

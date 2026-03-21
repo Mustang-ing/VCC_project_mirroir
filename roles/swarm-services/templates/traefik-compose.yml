@@ -36,6 +36,8 @@ services:
       - "--metrics.prometheus.entryPoint=metrics"
 
     ports:
+    #  Here we list the ports in which Traefik will listen to from the outside world
+    # Any internal port like /metrics doesn't need to be pusblished. The communication are only done between containers
       - target: 443
         published: 443
         mode: host      
@@ -43,13 +45,11 @@ services:
         published: 80
         mode: host      
 # Port to open Web UI interface - Disabled in production
+{% if not production_mode %}
       - target: 8080
         published: 8080
         mode: host
-# Metrics port
-      - target: 9100
-        published: 9100
-        mode: host
+{% endif %}
 
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
