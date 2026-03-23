@@ -121,7 +121,7 @@ stack_recreate: true
 enable_asserts: true
 
 # Production/Development mode
-production_mode: false
+production_mode: true
 
 # Services variables (environment variables/config files)
 
