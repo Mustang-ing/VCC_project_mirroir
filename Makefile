@@ -23,7 +23,7 @@ INVENTORY ?= inventory
 USEVAULT ?= 1
 
 ifeq ($(USEVAULT),1)
-VAULT_OPT := --ask-vault-pass
+VAULT_OPT := --ask-vault-pass -e "@group_vars/vault.yml"
 else
 VAULT_OPT :=
 endif

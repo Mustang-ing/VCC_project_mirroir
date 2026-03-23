@@ -9,6 +9,8 @@ services:
       #YAML syntax add the quotes "{{ db_password }}" you can remove it
       POSTGRES_USER: "{{ db_user }}" 
       POSTGRES_DB: "{{ db_name }}"
+      AUTHELIA_DB_PASSWORD: {{ authelia_db_password }}
+
 
     #When defining bind volume, we should use the name of the /data/[service_name] and /data/configs to avoid persistance even with nuke option on
     #In addition of the persistant volume for postgre, we need to map existing db-script with postgre container
@@ -83,7 +85,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 35
-      start_period: 90s
+      start_period: 300s
     #Found on https://www.authelia.com/integration/deployment/docker/
     environment:
     #If PUID and GUID are not set, Authelia container will run as root 
@@ -93,10 +95,10 @@ services:
     # Then, we define the secrets here. These are valid for Docker Secret
     #Secret vars are defined in https://www.authelia.com/configuration/methods/secrets/
     # 1st setting prohibit reinitialisation of a password if not properly identificate
+    #If your using docker secret add _FILE to the variable
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /run/secrets/jwks_key
-    #  AUTHELIA_SESSION_SECRET_FILE: '/secrets/SESSION_SECRET'
-    #  AUTHELIA_STORAGE_POSTGRES_PASSWORD_FILE: '/secrets/STORAGE_PASSWORD'
-    #  AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: '/secrets/STORAGE_ENCRYPTION_KEY'
+      AUTHELIA_SESSION_SECRET: "{{ vaulted_session_secret if production_mode else 'session_secret' }}" 
+      AUTHELIA_STORAGE_ENCRYPTION_KEY: "{{ vaulted_storage_encryption_key if production_mode else 'storage_secret' }}"
 
     deploy:
       replicas: 1

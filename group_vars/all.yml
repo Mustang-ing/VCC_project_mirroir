@@ -139,7 +139,7 @@ db_name: forgejo
 
 # authelia
 authelia_db_user: authelia
-authelia_db_password: authelia_pass
+authelia_db_password: "{{ vaulted_authelia_db_password if production_mode else 'authelia_pass' }}"
 authelia_db: autheliadb
 authelia_url: "https://auth.{{ domain_name }}"
 authelia_port: 9091

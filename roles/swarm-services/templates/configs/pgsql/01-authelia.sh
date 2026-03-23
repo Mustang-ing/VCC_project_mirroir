@@ -6,12 +6,12 @@ set -e
 
 DB_NAME="autheliadb"
 DB_USER="authelia"
-DB_PASS="authelia_pass" #To modify to keep it secrets
+: "${AUTHELIA_DB_PASSWORD:=authelia_pass}" 
 
 # On pgsql, -c allow to pass command as if we were inside the pgsql shell
 
 # Create user
-psql -U forgejo -c "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}';"
+psql -U forgejo -c "CREATE USER ${DB_USER} WITH PASSWORD '${AUTHELIA_DB_PASSWORD}';"
 
 # Create database
 psql -U forgejo -c "DROP DATABASE IF EXISTS ${DB_NAME};"
