@@ -20,7 +20,7 @@ ANSIBLE_LOG_PATH ?= log/ansible.log
 # Name of the inventory file
 INVENTORY ?= inventory
 
-USEVAULT ?= 0
+USEVAULT ?= 1
 
 ifeq ($(USEVAULT),1)
 VAULT_OPT := --ask-vault-pass
