@@ -10,6 +10,7 @@ services:
       POSTGRES_USER: "{{ db_user }}" 
       POSTGRES_DB: "{{ db_name }}"
       AUTHELIA_DB_PASSWORD: "{{ authelia_db_password }}"
+      GRAFANA_DB_PASSWORD: "{{ grafana_db_password }}"
 
 
     #When defining bind volume, we should use the name of the /data/[service_name] and /data/configs to avoid persistance even with nuke option on
@@ -35,7 +36,7 @@ services:
       retries: 20
       start_period: 30s #We should increase start period because of very slow PostgresSQL start
     deploy:
-      replicas: 1
+      replicas: 2
       labels:
       - "traefik.enable=true"
       - "traefik.http.routers.forgejo.rule=Host(`git.{{ domain_name }}`) || Host(`www.git.{{ domain_name }}`)"
@@ -100,9 +101,9 @@ services:
     # 1st setting prohibit reinitialisation of a password if not properly identificate
     #If your using docker secret add _FILE to the variable
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /run/secrets/jwks_key
-      
+
     deploy:
-      replicas: 1
+      replicas: 2
       labels:
         - "traefik.enable=true"
         #Defining rules for traefik

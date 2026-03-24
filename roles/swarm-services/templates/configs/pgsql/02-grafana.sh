@@ -5,11 +5,11 @@ set -e
 
 DB_NAME="grafanadb"
 DB_USER="grafana"
-DB_PASS="grafana_pass" #To modify to keep it secrets
+: "${GRAFANA_DB_PASSWORD:=grafana_pass}" #To modify to keep it secrets
 
 
 # Create user
-psql -U forgejo -c "CREATE USER ${DB_USER} WITH PASSWORD '${DB_PASS}';"
+psql -U forgejo -c "CREATE USER ${DB_USER} WITH PASSWORD '${GRAFANA_DB_PASSWORD}';"
 
 # Create database
 psql -U forgejo -c "DROP DATABASE IF EXISTS ${DB_NAME};"

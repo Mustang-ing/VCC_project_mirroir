@@ -202,9 +202,9 @@ forgejo_port: 3200
 
 # grafana
 grafana_admin_user: admin
-grafana_admin_password: admin
+grafana_admin_password: "{{ vaulted_grafana_admin_password if production_mode else 'admin' }}"
 grafana_db_user: grafana
-grafana_db_password: grafana_pass
+grafana_db_password: "{{ vaulted_grafana_db_password if production_mode else 'grafana_db_secret' }}"
 grafana_db: grafanadb
 grafana_oidc_client_id: grafana
 grafana_oidc_client_secret: "{{ vaulted_grafana_oidc_client_secret if production_mode else 'grafana_secret' }}"
