@@ -4,7 +4,7 @@ services:
     #Thanks to environment variable of Postgree image, we can build the DB for Forgejo here
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: "{{db_password}}" #Only mandatory var - To change at production level !
+      POSTGRES_PASSWORD: "{{ db_password }}" #Only mandatory var - To change at production level !
       #Use POSTGRES_PASSWORD_FILE=[path] to do this
       POSTGRES_USER: "{{ db_user }}" 
       POSTGRES_DB: "{{ db_name }}"
@@ -29,8 +29,8 @@ services:
       test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:{{ forgejo_port }}/"]
       interval: 5s
       timeout: 3s
-      retries: 35
-      start_period: 90s #We should increase start period because of very slow PostgresSQL start
+      retries: 20
+      start_period: 30s #We should increase start period because of very slow PostgresSQL start
     deploy:
       replicas: 1
       labels:
@@ -48,6 +48,7 @@ services:
       - USER_GID=1000
       # The rest of the configuration is defined in the app.ini config file of Forgejo
       # However secrest should be defined here
+      - FORGEJO__DATABASE__PASSWD={{ db_password }}
     volumes:
       - "{{ data_dir }}/forgejo:/data"
       - "{{ data_dir }}/configs/forgejo/forgejo.ini:/conf/app.ini:ro"

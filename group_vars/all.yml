@@ -81,7 +81,7 @@ stack_data_directories:
   - grafana
   - loki_data
   - prometheus_data
-stack_nuke_data_directories: false # you WILL lose your data
+stack_nuke_data_directories: true # you WILL lose your data
 
 # Set specific ownership/permissions for data directories
 stack_dir_permissions:
@@ -108,7 +108,7 @@ stack_config_directories:
   - grafana
   - alloy
   - prometheus
-stack_nuke_config_directories: false # you WILL lose your data
+stack_nuke_config_directories: true # you WILL lose your data
 
 # List of compose files to deploy the stack from roles/swarm-services/templates/
 stack_file_names:
@@ -121,14 +121,22 @@ stack_recreate: true
 enable_asserts: true
 
 # Production/Development mode
-production_mode: false
+production_mode: true
 
 # Services variables (environment variables/config files)
 
 # postgres
 db_user: forgejo
-db_password: forgejo_pass # TO CHANGE AT PROD LEVEL !
 db_name: forgejo  
+db_password: "{{ vault_db_password if production_mode else 'forgejo_pass' }}"
+vault_db_password: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          64333435313732333161363938613561653064353866626365643532656263633138633937396165
+          3334313265623630366562633338653231323462613830360a616336636631653231333735366462
+          32363862303232626566656538396465393530323861646233363964336338626664636434326166
+          6362636234353631610a393665343835353532653564396439333433623739343931326262663231
+          36373230333338323065363865626630366431653530356563353162653739396461
+
 
 # authelia
 authelia_db_user: authelia

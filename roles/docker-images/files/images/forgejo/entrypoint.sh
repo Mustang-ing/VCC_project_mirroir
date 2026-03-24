@@ -7,7 +7,7 @@ LOCKDIR="/conf/forgejo-init-lock"
 : "${DB_HOST:=db}"
 : "${DB_NAME:=forgejo}"
 : "${DB_USER:=forgejo}"
-: "${DB_PASSWORD:=forgejo_pass}" #This need to be changed 
+: "${FORGEJO__DATABASE__PASSWD:=forgejo_pass}" #This need to be changed 
 : "${FORGEJO_ADMIN_USER:=siteadmin}"
 : "${FORGEJO_ADMIN_PASSWORD:=admin}"
 : "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
@@ -48,7 +48,7 @@ done
 echo "DB is listenning on port 5432, checking it's readiness..."
 
 #We will generate the .pgpass file to allow direct login without a prompt for postgre
-echo "$DB_HOST:5432:$DB_NAME:$DB_USER:$DB_PASSWORD" > .pgpass
+echo "$DB_HOST:5432:$DB_NAME:$DB_USER:$FORGEJO__DATABASE__PASSWD" > .pgpass
 chmod 0600 .pgpass 
 export PGPASSFILE=.pgpass
 
