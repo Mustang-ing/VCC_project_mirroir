@@ -83,4 +83,4 @@ deploy: .venv
 .PHONY: update
 update: .venv
 	. $(VENV_PATH)/bin/activate; \
-		ansible-playbook -i $(INVENTORY) -e "full=false" -v updateservices-playbook.yml
+		ansible-playbook -i $(INVENTORY) $(VAULT_OPT) -e "full=false" -v updateservices-playbook.yml

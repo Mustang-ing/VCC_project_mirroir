@@ -9,7 +9,7 @@ services:
       #YAML syntax add the quotes "{{ db_password }}" you can remove it
       POSTGRES_USER: "{{ db_user }}" 
       POSTGRES_DB: "{{ db_name }}"
-      AUTHELIA_DB_PASSWORD: {{ authelia_db_password }}
+      AUTHELIA_DB_PASSWORD: "{{ authelia_db_password }}"
 
 
     #When defining bind volume, we should use the name of the /data/[service_name] and /data/configs to avoid persistance even with nuke option on
@@ -52,6 +52,9 @@ services:
       # The rest of the configuration is defined in the app.ini config file of Forgejo
       # However secrest should be defined here
       - FORGEJO__DATABASE__PASSWD={{ db_password }}
+      #Custom env variables to pass encrypted vault secret
+      - FORGEJO_ADMIN_PASSWORD={{ forgejo_admin_password }}
+      - FORGEJO_OIDC_SECRET={{ forgejo_oidc_client_secret }}
     volumes:
       - "{{ data_dir }}/forgejo:/data"
       - "{{ data_dir }}/configs/forgejo/forgejo.ini:/conf/app.ini:ro"
@@ -97,9 +100,7 @@ services:
     # 1st setting prohibit reinitialisation of a password if not properly identificate
     #If your using docker secret add _FILE to the variable
       AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: /run/secrets/jwks_key
-      AUTHELIA_SESSION_SECRET: "{{ vaulted_session_secret if production_mode else 'session_secret' }}" 
-      AUTHELIA_STORAGE_ENCRYPTION_KEY: "{{ vaulted_storage_encryption_key if production_mode else 'storage_secret' }}"
-
+      
     deploy:
       replicas: 1
       labels:

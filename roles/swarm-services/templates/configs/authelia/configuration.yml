@@ -19,8 +19,8 @@ session:
   # 1 - Check if the target file exist (2nd argt), in our case it will be always empty (/dev/null)
   # 2- Generate a 64 random password
   #"{{ lookup('password', '/dev/null', length=64) }}"
-  #secret: "{{ vaulted_session_secret if production_mode else 'session_secret' }}" # To replace -> This is actually more critical, if not changed authelia cannot start after a restart
   #It's because, the newly generated key, won't match the previous random key is the DB (And thus lost forerver)
+  secret: "{{ vaulted_session_secret if production_mode else 'session_secret' }}" 
   cookies:
     - name: authelia_session
       domain: {{ domain_name }}
@@ -75,7 +75,7 @@ storage:
     username: {{ authelia_db_user }}
     password: {{ authelia_db_password }}
     timeout: 5s
-  #encryption_key: "{{ vaulted_storage_encryption_key if production_mode else 'storage_secret' }}"
+  encryption_key: "{{ vaulted_storage_encryption_key if production_mode else 'storage_secret' }}"
 
 notifier:
   disable_startup_check: true

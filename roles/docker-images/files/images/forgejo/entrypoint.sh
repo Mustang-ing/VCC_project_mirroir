@@ -7,11 +7,12 @@ LOCKDIR="/conf/forgejo-init-lock"
 : "${DB_HOST:=db}"
 : "${DB_NAME:=forgejo}"
 : "${DB_USER:=forgejo}"
-: "${FORGEJO__DATABASE__PASSWD:=forgejo_pass}" #This need to be changed 
+: "${FORGEJO__DATABASE__PASSWD:=forgejo_pass}" #Ovewritten in Compse file
 : "${FORGEJO_ADMIN_USER:=siteadmin}"
-: "${FORGEJO_ADMIN_PASSWORD:=admin}"
+: "${FORGEJO_ADMIN_PASSWORD:=admin}" #Same
 : "${FORGEJO_ADMIN_EMAIL:=admin@vcc.local}"
 : "${FORGEJO_OIDC_URL:=https://auth.vcc.local}"
+: "${FORGEJO_OIDC_SECRET:=forgejo_secret}"
 
 cleanup() {
     echo "Cleanup of lock due to exit FLAG"
@@ -40,7 +41,7 @@ forgejo_cli() { su git -c "forgejo --config /data/gitea/conf/app.ini $*"; }
 # - c Execute a query
 #  > /dev/null 2>&1 : Output of the cmd is sent to void, but STDOUT is redirected into our condition
 echo "Checking if database is alive"
-echo "The password is : ${FORGEJO__DATABASE__PASSWD}"
+
 while ! nc -w 1 "$DB_HOST" 5432 < /dev/null ; do
     echo "DB has not started yet, retrying..."
     sleep 5
@@ -85,6 +86,7 @@ if [ ! -f /data/.forgejo-configured ]; then
         # Information found on https://forgejo.org/docs/next/admin/command-line/#admin-user-create
         #This steps is the configuration of the admin user (Like Wordpress)
         #We should pass parameters to the cmd to initialize the command
+        
         #Warning this command also PING the database at the end of the migration process
         #If it's not ready other continaiers will skipp the rest of the config
         if ! forgejo_cli admin user list | grep -q admin; then
@@ -123,7 +125,7 @@ if [ ! -f /data/.forgejo-configured ]; then
             --name "authelia" \
             --provider "openidConnect" \
             --key "forgejo" \
-            --secret "forgejo_secret" 
+            --secret "${FORGEJO_OIDC_SECRET}"
             # If defined, ask for the following informations during the auth process. Openid is the default one 
             #--scopes " openid email profile groups " \
 
