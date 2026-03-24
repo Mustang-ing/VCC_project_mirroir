@@ -4,7 +4,7 @@ services:
     #Thanks to environment variable of Postgree image, we can build the DB for Forgejo here
     image: postgres:16
     environment:
-      POSTGRES_PASSWORD: {{ db_password }} #The password is encrypted except at runtime (Which are in plaintext). Use Docker Secrets to hide secrets at runtime
+      POSTGRES_PASSWORD: "{{ db_password }}" #Only mandatory var - To change at production level !
       #Use POSTGRES_PASSWORD_FILE=[path] to do this
       #YAML syntax add the quotes "{{ db_password }}" you can remove it
       POSTGRES_USER: "{{ db_user }}" 
@@ -32,8 +32,8 @@ services:
       test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:{{ forgejo_port }}/"]
       interval: 5s
       timeout: 3s
-      retries: 35
-      start_period: 360s #We should increase start period because of very slow PostgresSQL start
+      retries: 20
+      start_period: 30s #We should increase start period because of very slow PostgresSQL start
     deploy:
       replicas: 1
       labels:

@@ -127,6 +127,7 @@ production_mode: true
 
 # postgres
 db_user: forgejo
+db_name: forgejo  
 db_password: "{{ vault_db_password if production_mode else 'forgejo_pass' }}"
 vault_db_password: !vault |
           $ANSIBLE_VAULT;1.1;AES256
@@ -135,7 +136,7 @@ vault_db_password: !vault |
           32363862303232626566656538396465393530323861646233363964336338626664636434326166
           6362636234353631610a393665343835353532653564396439333433623739343931326262663231
           36373230333338323065363865626630366431653530356563353162653739396461
-db_name: forgejo  
+
 
 # authelia
 authelia_db_user: authelia

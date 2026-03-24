@@ -60,7 +60,7 @@ done
 echo "DB is ready"
 
 # Check if it's the first run (see if /data/gitea/conf/app.ini exists)
-if [ ! -f /data/gitea/conf/app.ini ]; then
+if [ ! -f /data/.forgejo-configured ]; then
     if mkdir "$LOCKDIR"; then
         echo "Lock acquired"
         echo "First run detected"
@@ -128,6 +128,7 @@ if [ ! -f /data/gitea/conf/app.ini ]; then
             #--scopes " openid email profile groups " \
 
             echo "Configuration finished, removing the lock"
+            touch /data/.forgejo-configured
             rmdir "$LOCKDIR"
 
         fi
